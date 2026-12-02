@@ -6,7 +6,7 @@
 # 🚀 **3X-ui-Panel** | Cloud Deployment of 3X-UI on Railway with Nginx Reverse Proxy
 
 <p align="center"> 
-  <img src="https://img.shields.io/badge/3Xui--Panel-v3.10.2-blue?logo=github" /> 
+  <img src="https://img.shields.io/badge/3Xui--Panel-v3.12.0-blue?logo=github" /> 
   <img src="https://img.shields.io/badge/Based-Docker-2496ED?logo=docker" /> 
   <img src="https://img.shields.io/badge/Deploy-Railway-0B0D0E?logo=railway" /> 
 </p>
@@ -27,7 +27,7 @@ In this project, all web traffic (panel management, subscription links, and HTTP
 
 | Feature | Description |
 | --- | --- |
-| ⚡ **3X-UI v3.10.2** | Upgraded to the latest official 3X-UI version with higher performance |
+| ⚡ **3X-UI v3.12.0** | Upgraded to the latest official 3X-UI version with higher performance |
 | 🛡️ **Nginx Reverse Proxy** | Manages routes and web protocols behind a single port |
 | 🔌 **Railway TCP Proxy** | Direct routing of port `8080` traffic for Reality / gRPC protocols |
 | 🌐 **CF Real IP — usable only when using your own personal domain registered behind Cloudflare** | Real detection of client IPs from behind the Cloudflare CDN network |
