@@ -102,18 +102,17 @@ flowchart LR
   - **Port:** `443`
   - **Security / TLS:** روشن
   - **SNI:** همان دامنه‌ی Railway
-
 ### 2️⃣ پورت `8080` (اتصال مستقیم با TCP Proxy)
-
+---
 پورت `8080` برای پروتکل‌های لایه‌ی انتقال رزرو شده است.
-
+---
 **مرحله‌ی ۱: فعال‌سازی TCP Proxy در Railway**
 
 1. در پروژه‌ی Railway به **Settings › Networking** بروید.
 2. **Add TCP Proxy** را بزنید.
 3. پورت داخلی را **`8080`** بگذارید.
 4. دامنه‌ی TCP Proxy (مثل `domain.proxy.rlwy.net`) و پورت اختصاص‌یافته (مثل `12345`) را کپی کنید.
-
+---
 **مرحله‌ی ۲: تنظیم Host در پنل**
 
 1. در پنل، inbound پورت `8080` را ویرایش کنید و **Add Host** را بزنید.
@@ -121,7 +120,7 @@ flowchart LR
 3. **Port:** پورتی که TCP Proxy داده است
 
 **حالت‌های قابل استفاده روی پورت 8080**
-
+---
 | حالت | تنظیمات |
 |---|---|
 | 🔴 **TCP Reality** | Transport: `TCP` · Security: `Reality` · SNI: یک دامنه‌ی معتبر مثل `yahoo.com` یا `cloudflare.com` |
