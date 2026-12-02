@@ -5,8 +5,6 @@
 
 # 🚀 **3X-ui-Panel** | Cloud Deployment of 3X-UI on Railway with Nginx Reverse Proxy
 
----
-
 <p align="center"> 
   <img src="https://img.shields.io/badge/3Xui--Panel-v3.10.2-blue?logo=github" /> 
   <img src="https://img.shields.io/badge/Based-Docker-2496ED?logo=docker" /> 
