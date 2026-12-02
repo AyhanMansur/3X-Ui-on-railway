@@ -9,7 +9,6 @@
 [![3X-UI](https://img.shields.io/badge/3X--UI-v3.12.0-blue?logo=github)](https://github.com/MHSanaei/3x-ui)
 [![Docker](https://img.shields.io/badge/Based-Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com)
 [![Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?logo=railway)](https://railway.app)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](https://github.com/AyhanMansur/3X-Ui-on-railway/blob/main/LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-ayhandeveloper-26A5E4?logo=telegram&logoColor=white)](https://t.me/ayhandeveloper)
 [![Star](https://img.shields.io/github/stars/AyhanMansur/3X-Ui-on-railway?style=social)](https://github.com/AyhanMansur/3X-Ui-on-railway/)
 [![Fork](https://img.shields.io/github/forks/AyhanMansur/3X-Ui-on-railway?style=social)](https://github.com/AyhanMansur/3X-Ui-on-railway/)
