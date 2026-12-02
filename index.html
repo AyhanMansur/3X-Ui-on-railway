@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3X-UI on Railway — Guide</title>
+<meta name="description" content="Deploy 3X-UI on Railway with Docker, Nginx reverse proxy, WebSocket routing, and TCP proxy configuration." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     RESET
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ============================================================
+     DESIGN TOKENS
+     ============================================================ */
+  :root {
+    /* Dark (default) */
+    --bg: #0B0D0E;
+    --bg-alt: #121619;
+    --surface: #1A2024;
+    --surface-hover: #222A2F;
+    --border: #2A3439;
+    --text: #E6EDF3;
+    --text-muted: #9BA6B0;
+    --accent: #24C6DC;
+    --accent-soft: rgba(36, 198, 220, 0.12);
+    --accent-border: rgba(36, 198, 220, 0.35);
+    --docker: #2496ED;
+    --success: #28A745;
+    --warning: #FFC107;
+    --danger: #DC3545;
+    --code-bg: #0D1117;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --sidebar-w: 280px;
+    --header-h: 64px;
+  }
+
+  [data-theme="light"] {
+    --bg: #F8F9FA;
+    --bg-alt: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-hover: #F0F2F5;
+    --border: #E1E4E8;
+    --text: #1F2328;
+    --text-muted: #57606A;
+    --accent: #0B6773;              /* darkened for 6.3:1 on white */
+    --accent-soft: rgba(11, 103, 115, 0.1);
+    --accent-border: rgba(11, 103, 115, 0.3);
+    --docker: #1B7FD4;
+    --code-bg: #F6F8FA;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  /* ============================================================
+     BASE
+     ============================================================ */
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 20px);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 1rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  code, pre, .mono { font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace; }
+
+  /* ============================================================
+     FOCUS — visible ring on every interactive element
+     ============================================================ */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* ============================================================
+     UTILITIES
+     ============================================================ */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #0B0D0E;
+    font-weight: 600;
+    border-radius: 8px;
+    z-index: 300;
+    transition: top 0.15s ease;
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* ============================================================
+     HEADER
+     ============================================================ */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: rgba(11, 13, 14, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 100;
+    gap: 16px;
+  }
+
+  [data-theme="light"] header { background: rgba(255, 255, 255, 0.85); }
+
+  .logo {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text);
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .logo span { color: var(--text-muted); font-weight: 400; }
+
+  .header-spacer { flex: 1; }
+
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+
+  .btn-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    text-decoration: none;
+  }
+  .btn-icon:hover { background: var(--surface-hover); border-color: var(--accent); }
+  .btn-icon svg { width: 18px; height: 18px; }
+
+  /* Theme icon visibility */
+  [data-theme="dark"] .icon-sun { display: block; }
+  [data-theme="dark"] .icon-moon { display: none; }
+  [data-theme="light"] .icon-sun { display: none; }
+  [data-theme="light"] .icon-moon { display: block; }
+
+  /* ============================================================
+     LAYOUT
+     ============================================================ */
+  .layout { display: flex; padding-top: var(--header-h); min-height: 100vh; }
+
+  /* ============================================================
+     SIDEBAR
+     ============================================================ */
+  aside {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--bg-alt);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 16px 40px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    z-index: 90;
+    transition: transform 0.3s ease;
+  }
+  aside::-webkit-scrollbar { width: 6px; }
+  aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .nav-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    padding: 8px 12px 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  nav ul { list-style: none; }
+  nav li { margin-bottom: 2px; }
+
+  nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    transition: background 0.15s, color 0.15s;
+    border-left: 2px solid transparent;
+  }
+  nav a:hover { background: var(--surface); color: var(--text); text-decoration: none; }
+  nav a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ============================================================
+     MAIN
+     ============================================================ */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-width: 0;
+    padding: 48px 56px 120px;
+    max-width: 1100px;
+  }
+
+  /* ============================================================
+     CONTENT TYPOGRAPHY
+     ============================================================ */
+  section { margin-bottom: 56px; scroll-margin-top: calc(var(--header-h) + 24px); }
+
+  h1, h2, h3, h4 { line-height: 1.3; color: var(--text); font-weight: 600; }
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  h2::before {
+    content: '';
+    width: 3px;
+    height: 1.1em;
+    background: var(--accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    margin: 28px 0 12px;
+  }
+  .h3-num {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    margin-right: 8px;
+  }
+
+  p { margin-bottom: 14px; }
+  .lead { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 24px; }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 36px;
+    margin-bottom: 48px;
+  }
+
+  .hero h1 { font-size: 2.2rem; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .hero .tagline { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 24px; }
+
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .badge.accent {
+    border-color: var(--accent-border);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* ============================================================
+     CARDS / MODE CARDS
+     ============================================================ */
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .mode-card h4 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 1rem;
+  }
+  .mode-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dot, var(--text-muted));
+    flex-shrink: 0;
+  }
+
+  .specs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .spec {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .spec b { color: var(--text); font-weight: 500; }
+
+  /* ============================================================
+     TABLES
+     ============================================================ */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0 24px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+  thead th {
+    background: var(--bg-alt);
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-hover); }
+
+  td code, th code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.82em;
+    border: 1px solid var(--border);
+  }
+
+  /* ============================================================
+     CODE
+     ============================================================ */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    margin: 12px 0 20px;
+  }
+  pre code { background: none; padding: 0; border: none; }
+
+  .code-block { position: relative; }
+
+  .copy-btn {
+    position: absolute;
+    top: 10px; right: 10px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    z-index: 2;
+  }
+  .copy-btn:hover { background: var(--accent); color: #0B0D0E; border-color: var(--accent); }
+  .copy-btn.copied { background: var(--success); color: #fff; border-color: var(--success); }
+
+  /* ============================================================
+     CALLOUTS
+     ============================================================ */
+  .callout {
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    border-left: 4px solid;
+    font-size: 0.9rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .callout .callout-icon { font-size: 1.1rem; flex-shrink: 0; line-height: 1.5; }
+  .callout p { margin: 0; }
+  .callout p:not(:last-child) { margin-bottom: 6px; }
+
+  .callout.info { background: var(--accent-soft); border-color: var(--accent); }
+  .callout.warn { background: rgba(255, 193, 7, 0.1); border-color: var(--warning); }
+  .callout.danger { background: rgba(220, 53, 69, 0.1); border-color: var(--danger); }
+  .callout.success { background: rgba(40, 167, 69, 0.1); border-color: var(--success); }
+
+  /* ============================================================
+     STEPS
+     ============================================================ */
+  .steps { list-style: none; counter-reset: step; margin: 16px 0 24px; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 48px;
+    margin-bottom: 18px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 0;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ============================================================
+     DETAILS / ACCORDION
+     ============================================================ */
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  summary {
+    padding: 14px 18px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    transition: background 0.15s;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: '▸';
+    color: var(--accent);
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  details[open] summary::before { transform: rotate(90deg); }
+  summary:hover { background: var(--surface-hover); }
+  details .details-body { padding: 0 18px 18px; }
+
+  /* ============================================================
+     ROUTE DIAGRAM — the signature element
+     ============================================================ */
+  .route-figure { margin: 20px 0 28px; }
+
+  .route-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+
+  .route-svg .node {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .route-svg .node-primary {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+  .route-svg .junction { fill: var(--accent); }
+
+  .route-svg .wire {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 1.5;
+  }
+
+  .route-svg #arrow path { fill: var(--text-muted); }
+
+  .route-svg text { font-family: 'Inter', sans-serif; fill: var(--text); }
+
+  .route-svg .node-title {
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--text);
+  }
+  .route-svg .node-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    fill: var(--text-muted);
+  }
+  .route-svg .node-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    fill: var(--text);
+  }
+  .route-svg .node-path.small {
+    font-size: 11px;
+    fill: var(--text-muted);
+  }
+  .route-svg .node-port {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    fill: var(--accent);
+    font-weight: 500;
+  }
+  .route-svg .lane-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    fill: var(--text-muted);
+    letter-spacing: 0.14em;
+  }
+
+  /* Draw-in animation */
+  .route-svg.is-visible .wire {
+    animation: draw-wire 0.6s ease-out both;
+  }
+  @keyframes draw-wire {
+    from { stroke-dasharray: 700; stroke-dashoffset: 700; }
+    to   { stroke-dasharray: 700; stroke-dashoffset: 0; }
+  }
+
+  .route-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  footer {
+    margin-left: var(--sidebar-w);
+    padding: 32px 56px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  footer a { color: var(--accent); }
+
+  /* ============================================================
+     BACKDROP
+     ============================================================ */
+  .backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 80;
+  }
+  .backdrop.show { display: block; }
+
+  /* ============================================================
+     MENU TOGGLE
+     ============================================================ */
+  .menu-toggle { display: none; }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 900px) {
+    aside {
+      transform: translateX(-100%);
+      box-shadow: var(--shadow);
+    }
+    aside.open { transform: translateX(0); }
+
+    main { margin-left: 0; padding: 28px 20px 80px; }
+    footer { margin-left: 0; padding: 24px 20px; }
+
+    .menu-toggle { display: grid; }
+
+    .hero { padding: 28px 22px; }
+    .hero h1 { font-size: 1.6rem; }
+
+    header { padding: 0 16px; }
+
+    /* 44px touch targets */
+    .btn-icon { width: 44px; height: 44px; }
+    nav a { padding: 12px 14px; }
+    .copy-btn {
+      padding: 10px 14px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .route-figure { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .route-figure svg { min-width: 560px; }
+  }
+
+  @media (max-width: 600px) {
+    h2 { font-size: 1.25rem; }
+    pre { font-size: 0.78rem; padding: 14px; }
+    main { padding: 24px 14px 60px; }
+    .steps li { padding-left: 42px; }
+  }
+
+  /* ============================================================
+     REDUCED MOTION
+     ============================================================ */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .route-svg .wire {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+      stroke-dasharray: none !important;
+    }
+  }
+
+  /* ============================================================
+     REDUCED TRANSPARENCY
+     ============================================================ */
+  @media (prefers-reduced-transparency: reduce) {
+    header {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--bg);
+    }
+  }
+
+  /* ============================================================
+     SCROLLBARS
+     ============================================================ */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     SKIP LINK
+     ============================================================ -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header>
+  <button class="btn-icon menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+
+  <span class="logo">3X-UI <span>on</span> Railway</span>
+
+  <div class="header-spacer"></div>
+
+  <div class="header-actions">
+    <button class="btn-icon" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+
+    <a class="btn-icon" href="https://github.com/AyhanMansur/3X-Ui-on-railway" target="_blank" rel="noopener" aria-label="View source on GitHub">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<!-- ============================================================
+     LAYOUT
+     ============================================================ -->
+<div class="layout">
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" aria-label="Documentation">
+    <div class="nav-label">Documentation</div>
+    <nav>
+      <ul>
+        <li><a href="#about" class="active">About the Project</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#quick-start">Quick Start</a></li>
+        <li><a href="#architecture">Architecture &amp; Route Map</a></li>
+        <li><a href="#inbound-setup">Inbound Setup Guide</a></li>
+        <li><a href="#ws-inbounds">WS / HTTPUpgrade (in1–in50)</a></li>
+        <li><a href="#tcp-proxy">TCP Proxy (Port 8080)</a></li>
+        <li><a href="#modes-8080">Usable Modes on 8080</a></li>
+        <li><a href="#sample-links">Sample Links</a></li>
+        <li><a href="#project-structure">Project Structure</a></li>
+        <li><a href="#security">Security &amp; Notes</a></li>
+        <li><a href="#limitations">Limitations</a></li>
+        <li><a href="#links">Useful Links</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main-content" tabindex="-1">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>3X-UI on Railway</h1>
+      <p class="tagline">
+        Deploy a full proxy panel on Railway — no VPS required.<br />
+        Docker + Nginx + TCP Proxy · One public port.
+      </p>
+      <div class="hero-badges">
+        <span class="badge accent">3X-UI v3.12.0</span>
+        <span class="badge">Docker</span>
+        <span class="badge">Nginx Reverse Proxy</span>
+        <span class="badge">Railway TCP Proxy</span>
+        <span class="badge">50 Inbound Routes</span>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <h2>About the Project</h2>
+      <p>
+        <strong>3X-Ui-on-railway</strong> runs the <strong>3X-UI</strong> panel with <strong>Docker</strong> on
+        <strong>Railway</strong> — no VPS and no dedicated server required. <strong>Nginx</strong> sits in front of
+        the panel and manages all web traffic (panel, subscription link, and WS/HTTPUpgrade inbounds) from a single
+        public address on port 443.
+      </p>
+      <p>
+        For protocols that require direct TCP (Reality, xHTTP, gRPC), <strong>Railway TCP Proxy</strong> on port
+        <code>8080</code> is used.
+      </p>
+
+      <div class="callout info">
+        <span class="callout-icon" aria-hidden="true">💡</span>
+        <div>
+          <p><strong>Why this structure?</strong></p>
+          <p>
+            Railway web services only expose ports 80/443 publicly. With Nginx, <strong>50 inbounds</strong> sit behind
+            one address, and for direct traffic, a separate TCP Proxy connects to the core.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <span class="callout-icon" aria-hidden="true">📣</span>
+        <div>
+          <p>
+            Join the Telegram channel for news and tutorials:
+            <a href="https://t.me/ayhandeveloper" target="_blank" rel="noopener"><strong>@ayhandeveloper</strong></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <h2>Features</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Feature</th><th scope="col">Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>3X-UI v3.12.0</strong></td><td>Official and up-to-date 3X-UI version</td></tr>
+            <tr><td><strong>Nginx Reverse Proxy</strong></td><td>Manages routes and web protocols behind a single port</td></tr>
+            <tr><td><strong>Railway TCP Proxy</strong></td><td>Direct path on port <code>8080</code> for Reality / xHTTP / gRPC</td></tr>
+            <tr><td><strong>50 inbound routes</strong></td><td>From <code>/in1</code> (internal port 8001) to <code>/in50</code> (internal port 8050)</td></tr>
+            <tr><td><strong>WS and HTTPUpgrade</strong></td><td>Full support on internal ports 8001 to 8050</td></tr>
+            <tr><td><strong>TCP Reality and xHTTP</strong></td><td>Direct support on port 8080</td></tr>
+            <tr><td><strong>Panel and Subscription</strong></td><td><code>/managepanel/</code> path for the panel and <code>/sub/</code> for the subscription link</td></tr>
+            <tr><td><strong>Real IP behind CDN</strong></td><td>Detects the user's real IP; works only with a personal domain behind a CDN</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section id="quick-start">
+      <h2>Quick Start</h2>
+      <ol class="steps">
+        <li><strong>Fork</strong> the <a href="https://github.com/AyhanMansur/3X-Ui-on-railway" target="_blank" rel="noopener">repository</a>.</li>
+        <li>Create a new project on <a href="https://railway.app/" target="_blank" rel="noopener">Railway</a> and click <strong>Deploy from GitHub repo</strong>.</li>
+        <li>Select your forked repository and wait for the build to finish.</li>
+        <li>From <strong>Settings › Networking</strong>, generate a domain (<strong>Generate Domain</strong>) and set its port to <strong><code>3000</code></strong>.</li>
+        <li>
+          Open the panel:
+          <div class="code-block">
+            <button class="copy-btn" data-copy="https://your-app.up.railway.app/managepanel/">Copy</button>
+            <pre><code>https://your-app.up.railway.app/managepanel/</code></pre>
+          </div>
+        </li>
+        <li>
+          Log in with the default credentials and <strong>change them right now</strong>:
+          <div class="table-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th scope="col">Field</th><th scope="col">Default Value</th></tr></thead>
+              <tbody>
+                <tr><td>Username</td><td><code>admin</code></td></tr>
+                <tr><td>Password</td><td><code>admin</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+      </ol>
+
+      <div class="callout danger">
+        <span class="callout-icon" aria-hidden="true">🚨</span>
+        <div>
+          <p><strong>The panel is public with the default password.</strong></p>
+          <p>
+            Anyone who knows the address can log in. Before creating any config, change the username and password in
+            <strong>Panel Settings</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section id="architecture">
+      <h2>Architecture &amp; Route Map</h2>
+
+      <figure class="route-figure">
+        <svg class="route-svg" viewBox="0 0 800 380" role="img" aria-labelledby="routeTitle routeDesc">
+          <title id="routeTitle">Route diagram: how Nginx and the TCP Proxy split traffic</title>
+          <desc id="routeDesc">Nginx on port 443 routes /managepanel/ to internal port 3000, /sub/ to port 2096, and /in1 through /in50 to internal ports 8001 through 8050. A separate Railway TCP Proxy on port 8080 connects directly to internal port 8080 for Reality, xHTTP, and gRPC.</desc>
+
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" />
+            </marker>
+          </defs>
+
+          <text x="20" y="30" class="lane-label">WEB LAYER · VIA NGINX</text>
+
+          <rect x="40" y="100" width="150" height="52" rx="10" class="node node-primary" />
+          <text x="115" y="119" text-anchor="middle" class="node-title">Nginx</text>
+          <text x="115" y="139" text-anchor="middle" class="node-sub">:443</text>
+
+          <circle cx="210" cy="126" r="4" class="junction" />
+
+          <path d="M210 126 H250 V50 H434" class="wire" marker-end="url(#arrow)" />
+          <path d="M210 126 H434" class="wire" marker-end="url(#arrow)" />
+          <path d="M210 126 H250 V202 H434" class="wire" marker-end="url(#arrow)" />
+
+          <rect x="440" y="24" width="260" height="52" rx="10" class="node" />
+          <text x="570" y="43" text-anchor="middle" class="node-path">/managepanel/</text>
+          <text x="570" y="63" text-anchor="middle" class="node-port">→ :3000</text>
+
+          <rect x="440" y="100" width="260" height="52" rx="10" class="node" />
+          <text x="570" y="119" text-anchor="middle" class="node-path">/sub/</text>
+          <text x="570" y="139" text-anchor="middle" class="node-port">→ :2096</text>
+
+          <rect x="440" y="176" width="260" height="52" rx="10" class="node" />
+          <text x="570" y="195" text-anchor="middle" class="node-path">/in1 – /in50</text>
+          <text x="570" y="215" text-anchor="middle" class="node-port">→ :8001–8050</text>
+
+          <text x="20" y="298" class="lane-label">DIRECT LAYER · VIA RAILWAY TCP PROXY</text>
+
+          <rect x="40" y="316" width="150" height="48" rx="10" class="node node-primary" />
+          <text x="115" y="335" text-anchor="middle" class="node-title">TCP Proxy</text>
+          <text x="115" y="355" text-anchor="middle" class="node-sub">:8080</text>
+
+          <path d="M190 340 H434" class="wire" marker-end="url(#arrow)" />
+
+          <rect x="440" y="316" width="260" height="48" rx="10" class="node" />
+          <text x="570" y="337" text-anchor="middle" class="node-port">:8080</text>
+          <text x="570" y="355" text-anchor="middle" class="node-path small">Reality · xHTTP · gRPC</text>
+        </svg>
+        <figcaption>
+          The two-layer architecture. Nginx on port 443 serves the panel, the subscription link, and the 50 WS/HTTPUpgrade inbounds. The Railway TCP Proxy on port 8080 carries Reality, xHTTP, and gRPC directly to the core. The full route table follows below.
+        </figcaption>
+      </figure>
+
+      <h3>Route Map</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Route / Port</th><th scope="col">Internal Destination</th><th scope="col">Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/managepanel/</code></td><td><code>127.0.0.1:3000</code></td><td>3X-UI management dashboard</td></tr>
+            <tr><td><code>/sub/</code></td><td><code>127.0.0.1:2096</code></td><td>Retrieve client subscription link</td></tr>
+            <tr><td><code>/in1</code> to <code>/in50</code></td><td><code>127.0.0.1:8001</code> to <code>8050</code></td><td>WS / HTTPUpgrade inbounds via Nginx</td></tr>
+            <tr><td><strong>Port 8080</strong></td><td><code>127.0.0.1:8080</code></td><td>Direct inbound via Railway TCP Proxy</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INBOUND SETUP -->
+    <section id="inbound-setup">
+      <h2>Inbound Setup Guide</h2>
+
+      <section id="ws-inbounds">
+        <h3><span class="h3-num">1.</span> Routes <code>/in1</code> to <code>/in50</code> (WS / HTTPUpgrade)</h3>
+        <p>For the 50 inbounds behind Nginx (internal ports <code>8001</code> to <code>8050</code>):</p>
+        <ul style="padding-left:22px; margin-bottom:16px; color:var(--text-muted);">
+          <li><strong style="color:var(--text);">Transport:</strong> <code>WebSocket</code> or <code>HTTPUpgrade</code></li>
+          <li><strong style="color:var(--text);">Security in panel:</strong> must be <code>none</code> (TLS is handled by the Railway/CDN layer)</li>
+          <li><strong style="color:var(--text);">Path:</strong> <code>/in1</code> for port 8001, <code>/in2</code> for 8002, and so on</li>
+          <li>
+            <strong style="color:var(--text);">Host settings</strong> (the <strong>Add Host</strong> button in the panel):
+            <ul style="padding-left:20px; margin-top:6px;">
+              <li><strong>Address / Host:</strong> Railway domain, e.g. <code>your-app.up.railway.app</code></li>
+              <li><strong>Port:</strong> <code>443</code></li>
+              <li><strong>Security / TLS:</strong> on</li>
+              <li><strong>SNI:</strong> the same Railway domain</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <section id="tcp-proxy">
+        <h3><span class="h3-num">2.</span> Port <code>8080</code> (Direct connection via TCP Proxy)</h3>
+        <p>Port <code>8080</code> is reserved for transport-layer protocols.</p>
+
+        <div class="callout info">
+          <span class="callout-icon" aria-hidden="true">ℹ️</span>
+          <div><p><strong>Step 1: Enable TCP Proxy in Railway</strong></p></div>
+        </div>
+        <ol class="steps">
+          <li>In your Railway project, go to <strong>Settings › Networking</strong>.</li>
+          <li>Click <strong>Add TCP Proxy</strong>.</li>
+          <li>Set the internal port to <strong><code>8080</code></strong>.</li>
+          <li>Copy the TCP Proxy domain (e.g. <code>domain.proxy.rlwy.net</code>) and the assigned port (e.g. <code>12345</code>).</li>
+        </ol>
+
+        <div class="callout info">
+          <span class="callout-icon" aria-hidden="true">ℹ️</span>
+          <div><p><strong>Step 2: Configure Host in the Panel</strong></p></div>
+        </div>
+        <ol class="steps">
+          <li>In the panel, edit the inbound on port <code>8080</code> and click <strong>Add Host</strong>.</li>
+          <li><strong>Address / Host:</strong> the TCP Proxy domain</li>
+          <li><strong>Port:</strong> the port provided by TCP Proxy</li>
+        </ol>
+      </section>
+    </section>
+
+    <!-- MODES 8080 -->
+    <section id="modes-8080">
+      <h2>Usable Modes on Port 8080</h2>
+
+      <div class="mode-card">
+        <h4><span class="mode-dot" style="--dot: var(--danger)" aria-hidden="true"></span>TCP Reality</h4>
+        <div class="specs">
+          <span class="spec">Transport: <b>TCP</b></span>
+          <span class="spec">Security: <b>Reality</b></span>
+          <span class="spec">SNI: <b>yahoo.com / cloudflare.com</b></span>
+        </div>
+      </div>
+
+      <div class="mode-card">
+        <h4><span class="mode-dot" style="--dot: var(--success)" aria-hidden="true"></span>xHTTP Reality</h4>
+        <div class="specs">
+          <span class="spec">Transport: <b>xHTTP</b></span>
+          <span class="spec">Path: <b>/</b></span>
+          <span class="spec">Security: <b>Reality</b></span>
+        </div>
+      </div>
+
+      <div class="mode-card">
+        <h4><span class="mode-dot" style="--dot: var(--docker)" aria-hidden="true"></span>Trojan gRPC Reality</h4>
+        <div class="specs">
+          <span class="spec">Protocol: <b>Trojan</b></span>
+          <span class="spec">Transport: <b>gRPC</b></span>
+          <span class="spec">gRPC Mode: <b>Multi</b></span>
+          <span class="spec">Service Name: <b>/</b></span>
+          <span class="spec">Security: <b>Reality</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAMPLE LINKS -->
+    <section id="sample-links">
+      <h2>Sample Links and Client Settings</h2>
+
+      <details open>
+        <summary>VLESS over WebSocket (behind Nginx)</summary>
+        <div class="details-body">
+          <div class="code-block">
+            <button class="copy-btn" data-copy="vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&amp;security=tls&amp;host=[PUBLIC_DOMAIN]&amp;path=%2Fin1&amp;sni=[PUBLIC_DOMAIN]#WS_Inbound_Sample">Copy</button>
+            <pre><code>vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&amp;security=tls&amp;host=[PUBLIC_DOMAIN]&amp;path=%2Fin1&amp;sni=[PUBLIC_DOMAIN]#WS_Inbound_Sample</code></pre>
+          </div>
+          <p>Equivalent <code>streamSettings</code> in the client core:</p>
+          <div class="code-block">
+            <button class="copy-btn" data-copy='"streamSettings": { "network": "ws", "security": "tls", "tlsSettings": { "serverName": "[PUBLIC_DOMAIN]" }, "wsSettings": { "path": "/in1", "headers": { "Host": "[PUBLIC_DOMAIN]" } } }'>Copy</button>
+            <pre><code>"streamSettings": {
+  "network": "ws",
+  "security": "tls",
+  "tlsSettings": { "serverName": "[PUBLIC_DOMAIN]" },
+  "wsSettings": {
+    "path": "/in1",
+    "headers": { "Host": "[PUBLIC_DOMAIN]" }
+  }
+}</code></pre>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Trojan gRPC Reality (via TCP Proxy)</summary>
+        <div class="details-body">
+          <div class="code-block">
+            <button class="copy-btn" data-copy="trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&amp;mode=multi&amp;serviceName=%2F&amp;security=reality&amp;pbk=[PUBLIC_KEY]&amp;fp=chrome&amp;sni=[SNI_DOMAIN]#Trojan_gRPC_Sample">Copy</button>
+            <pre><code>trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&amp;mode=multi&amp;serviceName=%2F&amp;security=reality&amp;pbk=[PUBLIC_KEY]&amp;fp=chrome&amp;sni=[SNI_DOMAIN]#Trojan_gRPC_Sample</code></pre>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- PROJECT STRUCTURE -->
+    <section id="project-structure">
+      <h2>Project Structure</h2>
+      <div class="code-block">
+        <button class="copy-btn" data-copy="3X-Ui-on-railway/&#10;├── Dockerfile            # Docker image including Nginx and 3X-UI&#10;├── nginx.conf.template   # Nginx configuration template (routes and Real IP)&#10;├── start.sh              # Run script: configure panel, generate nginx.conf, and start&#10;└── README.md">Copy</button>
+        <pre><code>3X-Ui-on-railway/
+├── Dockerfile            # Docker image including Nginx and 3X-UI
+├── nginx.conf.template   # Nginx configuration template (routes and Real IP)
+├── start.sh              # Run script: configure panel, generate nginx.conf, and start
+└── README.md</code></pre>
+      </div>
+
+      <details>
+        <summary>What <code>start.sh</code> does</summary>
+        <div class="details-body">
+          <ol style="padding-left:20px; color:var(--text-muted);">
+            <li>Sets port <strong><code>3000</code></strong> for the Railway entrypoint (the panel and all routes are available on this port)</li>
+            <li>Sets the panel path to <code>/managepanel/</code></li>
+            <li>Generates <code>nginx.conf</code> from <code>nginx.conf.template</code></li>
+            <li>Runs 3X-UI in the background, then starts Nginx</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- SECURITY -->
+    <section id="security">
+      <h2>Security and Important Notes</h2>
+      <div class="callout danger">
+        <span class="callout-icon" aria-hidden="true">🔑</span>
+        <div>
+          <p><strong>Change the default <code>admin/admin</code> password immediately.</strong> You can also change the panel path from <code>/managepanel/</code> to something else.</p>
+        </div>
+      </div>
+      <div class="callout warn">
+        <span class="callout-icon" aria-hidden="true">💾</span>
+        <div>
+          <p><strong>Persist your data.</strong> If you don't attach a Railway Volume, settings and clients may be lost after each deploy. Attach a Volume to the panel database path (usually <code>/etc/x-ui</code>) and take backups from the panel.</p>
+        </div>
+      </div>
+      <div class="callout info">
+        <span class="callout-icon" aria-hidden="true">💸</span>
+        <div>
+          <p><strong>Monitor your Railway usage and costs.</strong> Proxy traffic is billed to your account.</p>
+        </div>
+      </div>
+      <div class="callout info">
+        <span class="callout-icon" aria-hidden="true">📜</span>
+        <div>
+          <p><strong>Review Railway's Terms of Service</strong> yourself. You are responsible for your use of the service.</p>
+        </div>
+      </div>
+      <div class="callout info">
+        <span class="callout-icon" aria-hidden="true">🔄</span>
+        <div>
+          <p><strong>Updating:</strong> To get a new 3X-UI version, rebuild the image.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIMITATIONS -->
+    <section id="limitations">
+      <h2>Limitations</h2>
+      <ul style="padding-left:22px; color:var(--text-muted);">
+        <li style="margin-bottom:8px;">Railway only exposes ports 80/443 for web services; everything else must go through <strong>TCP Proxy</strong>.</li>
+        <li style="margin-bottom:8px;">Each TCP Proxy has its own random domain and port; if you delete and recreate it, you must update the Host in the panel.</li>
+        <li style="margin-bottom:8px;">The Real IP feature only works when using a personal domain behind a CDN, not the <code>up.railway.app</code> domain.</li>
+      </ul>
+    </section>
+
+    <!-- LINKS -->
+    <section id="links">
+      <h2>Useful Links</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Resource</th><th scope="col">Address</th></tr></thead>
+          <tbody>
+            <tr><td>This project's repository</td><td><a href="https://github.com/AyhanMansur/3X-Ui-on-railway" target="_blank" rel="noopener">AyhanMansur/3X-Ui-on-railway</a></td></tr>
+            <tr><td>Main 3X-UI panel</td><td><a href="https://github.com/MHSanaei/3x-ui" target="_blank" rel="noopener">MHSanaei/3x-ui</a></td></tr>
+            <tr><td>Railway platform</td><td><a href="https://railway.app/" target="_blank" rel="noopener">railway.app</a></td></tr>
+            <tr><td>Telegram channel</td><td><a href="https://t.me/ayhandeveloper" target="_blank" rel="noopener">@ayhandeveloper</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <p>
+    Built with ❤️ by <a href="https://github.com/AyhanMansur" target="_blank" rel="noopener">Ayhan Mansur</a> ·
+    <a href="https://github.com/AyhanMansur/3X-Ui-on-railway/blob/English-Guide/LICENSE" target="_blank" rel="noopener">MIT License</a>
+  </p>
+  <p style="margin-top:6px; font-size:0.78rem;">No VPS; just a container and a bit of creativity ✨</p>
+</footer>
+
+<!-- ============================================================
+     LIVE REGION FOR COPY FEEDBACK
+     ============================================================ -->
+<span class="sr-only" aria-live="polite" id="copy-status"></span>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Theme Toggle ---------- */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const saved = localStorage.getItem('xui-theme');
+
+  if (saved) {
+    root.setAttribute('data-theme', saved);
+  }
+
+  themeBtn.addEventListener('click', function () {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('xui-theme', next);
+  });
+
+  /* ---------- Sidebar ---------- */
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('backdrop');
+  let lastFocused = null;
+
+  function openSidebar() {
+    lastFocused = document.activeElement;
+    sidebar.classList.add('open');
+    backdrop.classList.add('show');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    const firstLink = sidebar.querySelector('nav a');
+    if (firstLink) firstLink.focus();
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('show');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+  }
+
+  menuToggle.addEventListener('click', function () {
+    if (sidebar.classList.contains('open')) closeSidebar();
+    else openSidebar();
+  });
+
+  backdrop.addEventListener('click', closeSidebar);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('open')) closeSidebar();
+  });
+
+  /* Focus trap inside mobile sidebar */
+  sidebar.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    if (!sidebar.classList.contains('open')) return;
+    if (window.innerWidth > 900) return;
+    const focusables = sidebar.querySelectorAll('a, button, [tabindex]:not([tabindex="-1"])');
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  sidebar.querySelectorAll('nav a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (window.innerWidth <= 900 && sidebar.classList.contains('open')) closeSidebar();
+    });
+  });
+
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900 && sidebar.classList.contains('open')) closeSidebar();
+  });
+
+  /* ---------- Active Nav ---------- */
+  const navLinks = document.querySelectorAll('nav a');
+  const sections = [];
+
+  navLinks.forEach(function (link) {
+    const href = link.getAttribute('href');
+    if (href && href.startsWith('#')) {
+      const target = document.querySelector(href);
+      if (target) sections.push({ link: link, section: target });
+    }
+  });
+
+  function setActive() {
+    if (sections.length === 0) return;
+    let current = sections[0];
+    const y = window.scrollY + 120;
+    sections.forEach(function (item) {
+      if (item.section.offsetTop <= y) current = item;
+    });
+    navLinks.forEach(function (l) { l.classList.remove('active'); });
+    if (current) current.link.classList.add('active');
+  }
+
+  window.addEventListener('scroll', setActive, { passive: true });
+  setActive();
+
+  /* ---------- Copy Buttons ---------- */
+  const copyStatus = document.getElementById('copy-status');
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const text = btn.getAttribute('data-copy');
+      if (!text) return;
+
+      function finish() {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        if (copyStatus) copyStatus.textContent = 'Copied to clipboard';
+        setTimeout(function () {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+          if (copyStatus) copyStatus.textContent = '';
+        }, 2000);
+      }
+
+      function fallback() {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); finish(); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(finish).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  /* ---------- Route Diagram Draw-In ---------- */
+  const routeSvg = document.querySelector('.route-svg');
+  if (routeSvg) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      observer.observe(routeSvg);
+    } else {
+      routeSvg.classList.add('is-visible');
+    }
+  }
+})();
+</script>
+</body>
+</html>

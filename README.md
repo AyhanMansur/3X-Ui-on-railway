@@ -17,121 +17,122 @@
 
 ---
 
-## 🌟 درباره پروژه
+## 🌟 About the Project
 
-**3X-Ui-on-railway** پنل **3X-UI** را با **Docker** روی **Railway** اجرا می‌کند؛ بدون VPS و بدون سرور اختصاصی. **Nginx** جلوی پنل قرار می‌گیرد و همه‌ی ترافیک وب (پنل، لینک اشتراک و inboundهای WS/HTTPUpgrade) را از یک آدرس عمومی روی پورت 443 مدیریت می‌کند. برای پروتکل‌هایی که TCP مستقیم می‌خواهند (Reality، xHTTP، gRPC) از **Railway TCP Proxy** روی پورت `8080` استفاده می‌شود.
+**3X-Ui-on-railway** runs the **3X-UI** panel with **Docker** on **Railway** — no VPS and no dedicated server required. **Nginx** sits in front of the panel and manages all web traffic (panel, subscription link, and WS/HTTPUpgrade inbounds) from a single public address on port 443. For protocols that require direct TCP (Reality, xHTTP, gRPC), **Railway TCP Proxy** on port `8080` is used.
 
-> 💡 **چرا این ساختار؟** سرویس‌های وب Railway فقط پورت 80/443 را عمومی می‌کنند. با Nginx، **۵۰ inbound** پشت یک آدرس قرار می‌گیرند و برای ترافیک مستقیم، TCP Proxy جداگانه به هسته وصل می‌شود.
+> 💡 **Why this structure?** Railway web services only expose ports 80/443 publicly. With Nginx, **50 inbounds** sit behind one address, and for direct traffic, a separate TCP Proxy connects to the core.
 
-> ⚡🧑‍💻 برای اخبار و آموزش‌ها به کانال تلگرام بپیوندید: **[@ayhandeveloper](https://t.me/ayhandeveloper)**
+> ⚡🧑‍💻 Join the Telegram channel for news and tutorials: **[@ayhandeveloper](https://t.me/ayhandeveloper)**
 
 ---
 
-## 🔥 ویژگی‌ها
+## 🔥 Features
 
-| | ویژگی | توضیح |
+| | Feature | Description |
 |:-:|---|---|
-| ⚡ | **3X-UI v3.12.0** | نسخه‌ی رسمی و به‌روز 3X-UI |
-| 🛡️ | **Nginx Reverse Proxy** | مدیریت مسیرها و پروتکل‌های وب پشت یک پورت |
-| 🔌 | **Railway TCP Proxy** | مسیر مستقیم پورت `8080` برای Reality / xHTTP / gRPC |
-| 🔀 | **۵۰ مسیر inbound** | از `/in1` (پورت داخلی 8001) تا `/in50` (پورت داخلی 8050) |
-| 🔄 | **WS و HTTPUpgrade** | پشتیبانی کامل روی پورت‌های داخلی 8001 تا 8050 |
-| 🧿 | **TCP Reality و xHTTP** | پشتیبانی مستقیم روی پورت 8080 |
-| 📑 | **پنل و اشتراک** | مسیر `/managepanel/` برای پنل و `/sub/` برای لینک اشتراک |
-| 🌐 | **Real IP پشت CDN** | تشخیص آی‌پی واقعی کاربر؛ فقط با دامنه‌ی شخصی پشت CDN کار می‌کند |
+| ⚡ | **3X-UI v3.12.0** | Official and up-to-date 3X-UI version |
+| 🛡️ | **Nginx Reverse Proxy** | Manages routes and web protocols behind a single port |
+| 🔌 | **Railway TCP Proxy** | Direct path on port `8080` for Reality / xHTTP / gRPC |
+| 🔀 | **50 inbound routes** | From `/in1` (internal port 8001) to `/in50` (internal port 8050) |
+| 🔄 | **WS and HTTPUpgrade** | Full support on internal ports 8001 to 8050 |
+| 🧿 | **TCP Reality and xHTTP** | Direct support on port 8080 |
+| 📑 | **Panel and Subscription** | `/managepanel/` path for the panel and `/sub/` for the subscription link |
+| 🌐 | **Real IP behind CDN** | Detects the user's real IP; works only with a personal domain behind a CDN |
 
 ---
 
-## ⚡ شروع سریع
+## ⚡ Quick Start
 
-۱. این مخزن را **Fork** کنید.
-۲. در [Railway](https://railway.app/) یک پروژه‌ی جدید بسازید و **Deploy from GitHub repo** را بزنید.
-۳. مخزن Fork شده‌ی خود را انتخاب کنید و صبر کنید Build تمام شود.
-۴. از **Settings › Networking** یک دامنه (**Generate Domain**) بسازید و پورت آن را روی **`3000`** بگذارید.
-۵. پنل را باز کنید:
+1. **Fork** this repository.
+2. Create a new project on [Railway](https://railway.app/) and click **Deploy from GitHub repo**.
+3. Select your forked repository and wait for the build to finish.
+4. From **Settings › Networking**, generate a domain (**Generate Domain**) and set its port to **`3000`**.
+5. Open the panel:
 
 ```text
 https://your-app.up.railway.app/managepanel/
 ```
 
-۶. با اطلاعات پیش‌فرض وارد شوید و **همین الان آن‌ها را عوض کنید**:
+6. Log in with the default credentials and **change them right now**:
 
-| | مقدار پیش‌فرض |
+| | Default Value |
 |---|---|
-| نام کاربری | `admin` |
-| رمز عبور | `admin` |
+| Username | `admin` |
+| Password | `admin` |
 
-> 🚨 **پنل با رمز پیش‌فرض عمومی است.** هر کسی که آدرس را بداند می‌تواند وارد شود. قبل از ساختن هر کانفیگ، نام کاربری و رمز را در **Panel Settings** تغییر دهید.
+> 🚨 **The panel is public with the default password.** Anyone who knows the address can log in. Before creating any config, change the username and password in **Panel Settings**.
 
 ```mermaid
 flowchart LR
-    U[👤 کاربر] -->|443| R[🚂 دامنه Railway]
+    U[👤 User] -->|443| R[🚂 Railway Domain]
     R --> N[🛡️ Nginx :3000]
-    N -->|/managepanel/| P[🧩 پنل 3X-UI]
-    N -->|/sub/| S[📑 اشتراک :2096]
-    N -->|/in1 تا /in50| I[🔀 Inboundها :8001-8050]
+    N -->|/managepanel/| P[🧩 3X-UI Panel]
+    N -->|/sub/| S[📑 Subscription :2096]
+    N -->|/in1 to /in50| I[🔀 Inbounds :8001-8050]
     U -->|TCP Proxy| T[🔌 Railway TCP Proxy]
     T --> X[🧿 Reality / xHTTP / gRPC :8080]
 ```
 
 ---
 
-## 🛠️ نقشه‌ی مسیرها
+## 🛠️ Route Map
 
-| مسیر / پورت | مقصد داخلی | کاربرد |
+| Route / Port | Internal Destination | Purpose |
 |---|---|---|
-| `/managepanel/` | `127.0.0.1:3000` | داشبورد مدیریت 3X-UI |
-| `/sub/` | `127.0.0.1:2096` | دریافت لینک اشتراک کلاینت‌ها |
-| `/in1` تا `/in50` | `127.0.0.1:8001` تا `8050` | inboundهای WS / HTTPUpgrade از طریق Nginx |
-| **پورت 8080** | `127.0.0.1:8080` | inbound مستقیم از طریق Railway TCP Proxy |
+| `/managepanel/` | `127.0.0.1:3000` | 3X-UI management dashboard |
+| `/sub/` | `127.0.0.1:2096` | Retrieve client subscription link |
+| `/in1` to `/in50` | `127.0.0.1:8001` to `8050` | WS / HTTPUpgrade inbounds via Nginx |
+| **Port 8080** | `127.0.0.1:8080` | Direct inbound via Railway TCP Proxy |
 
 ---
 
-## 🔒 راهنمای ساخت Inbound
+## 🔒 Inbound Setup Guide
 
-### 1️⃣ مسیرهای `/in1` تا `/in50` (WS / HTTPUpgrade)
+### 1️⃣ Routes `/in1` to `/in50` (WS / HTTPUpgrade)
 
-برای ۵۰ inbound که پشت Nginx هستند (پورت‌های داخلی `8001` تا `8050`):
+For the 50 inbounds behind Nginx (internal ports `8001` to `8050`):
 
-- **انتقال (Transport):** `WebSocket` یا `HTTPUpgrade`
-- **امنیت در پنل:** حتماً **`none`** (TLS را لایه‌ی Railway/CDN انجام می‌دهد)
-- **مسیر (Path):** `/in1` برای پورت 8001، `/in2` برای 8002 و به همین ترتیب
-- **تنظیم Host** (دکمه‌ی **Add Host** در پنل):
-  - **Address / Host:** دامنه‌ی Railway، مثلاً `your-app.up.railway.app`
+- **Transport:** `WebSocket` or `HTTPUpgrade`
+- **Security in panel:** must be **`none`** (TLS is handled by the Railway/CDN layer)
+- **Path:** `/in1` for port 8001, `/in2` for 8002, and so on
+- **Host settings** (the **Add Host** button in the panel):
+  - **Address / Host:** Railway domain, e.g. `your-app.up.railway.app`
   - **Port:** `443`
-  - **Security / TLS:** روشن
-  - **SNI:** همان دامنه‌ی Railway
-### 2️⃣ پورت `8080` (اتصال مستقیم با TCP Proxy)
----
-پورت `8080` برای پروتکل‌های لایه‌ی انتقال رزرو شده است.
----
-**مرحله‌ی ۱: فعال‌سازی TCP Proxy در Railway**
+  - **Security / TLS:** on
+  - **SNI:** the same Railway domain
 
-1. در پروژه‌ی Railway به **Settings › Networking** بروید.
-2. **Add TCP Proxy** را بزنید.
-3. پورت داخلی را **`8080`** بگذارید.
-4. دامنه‌ی TCP Proxy (مثل `domain.proxy.rlwy.net`) و پورت اختصاص‌یافته (مثل `12345`) را کپی کنید.
+### 2️⃣ Port `8080` (Direct connection via TCP Proxy)
 ---
-**مرحله‌ی ۲: تنظیم Host در پنل**
-
-1. در پنل، inbound پورت `8080` را ویرایش کنید و **Add Host** را بزنید.
-2. **Address / Host:** دامنه‌ی TCP Proxy
-3. **Port:** پورتی که TCP Proxy داده است
-
-**حالت‌های قابل استفاده روی پورت 8080**
+Port `8080` is reserved for transport-layer protocols.
 ---
-| حالت | تنظیمات |
+**Step 1: Enable TCP Proxy in Railway**
+
+1. In your Railway project, go to **Settings › Networking**.
+2. Click **Add TCP Proxy**.
+3. Set the internal port to **`8080`**.
+4. Copy the TCP Proxy domain (e.g. `domain.proxy.rlwy.net`) and the assigned port (e.g. `12345`).
+---
+**Step 2: Configure Host in the Panel**
+
+1. In the panel, edit the inbound on port `8080` and click **Add Host**.
+2. **Address / Host:** the TCP Proxy domain
+3. **Port:** the port provided by TCP Proxy
+
+**Usable modes on port 8080**
+---
+| Mode | Settings |
 |---|---|
-| 🔴 **TCP Reality** | Transport: `TCP` · Security: `Reality` · SNI: یک دامنه‌ی معتبر مثل `yahoo.com` یا `cloudflare.com` |
+| 🔴 **TCP Reality** | Transport: `TCP` · Security: `Reality` · SNI: a valid domain such as `yahoo.com` or `cloudflare.com` |
 | 🟢 **xHTTP Reality** | Transport: `xHTTP` · Path: `/` · Security: `Reality` |
 | 🔵 **Trojan gRPC Reality** ⚡ | Protocol: `Trojan` · Transport: `gRPC` · gRPC Mode: `Multi` · Service Name: `/` · Security: `Reality` |
 
 ---
 
-## 🧬 نمونه‌ی لینک و تنظیم کلاینت
+## 🧬 Sample Link and Client Settings
 
 <details>
-<summary><b>VLESS روی WebSocket (پشت Nginx)</b></summary>
+<summary><b>VLESS over WebSocket (behind Nginx)</b></summary>
 
 <br/>
 
@@ -139,7 +140,7 @@ flowchart LR
 vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&security=tls&host=[PUBLIC_DOMAIN]&path=%2Fin1&sni=[PUBLIC_DOMAIN]#WS_Inbound_Sample
 ```
 
-معادل `streamSettings` در هسته‌ی کلاینت:
+Equivalent `streamSettings` in the client core:
 
 ```json
 "streamSettings": {
@@ -156,7 +157,7 @@ vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&security=tls&host=[PUBLIC_DOMAIN]&pat
 </details>
 
 <details>
-<summary><b>Trojan gRPC Reality (از طریق TCP Proxy)</b></summary>
+<summary><b>Trojan gRPC Reality (via TCP Proxy)</b></summary>
 
 <br/>
 
@@ -168,56 +169,56 @@ trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&mode=multi&ser
 
 ---
 
-## 📁 ساختار پروژه
+## 📁 Project Structure
 
 ```text
 3X-Ui-on-railway/
-├── Dockerfile            # ایمیج Docker شامل Nginx و 3X-UI
-├── nginx.conf.template   # قالب تنظیمات Nginx (مسیرها و Real IP)
-├── start.sh              # اسکریپت اجرا: تنظیم پنل، ساخت nginx.conf و راه‌اندازی
+├── Dockerfile            # Docker image including Nginx and 3X-UI
+├── nginx.conf.template   # Nginx configuration template (routes and Real IP)
+├── start.sh              # Run script: configure panel, generate nginx.conf, and start
 └── README.md
 ```
 
 <details>
-<summary><b>⚙️ <code>start.sh</code> چه می‌کند</b></summary>
+<summary><b>⚙️ What <code>start.sh</code> does</b></summary>
 
 <br/>
 
-1. پورت **`3000`** را برای ورودی Railway تنظیم می‌کند (پنل و همه‌ی مسیرها از همین پورت در دسترس‌اند)
-2. مسیر پنل را روی `/managepanel/` تنظیم می‌کند
-3. از `nginx.conf.template` فایل `nginx.conf` را می‌سازد
-4. 3X-UI را در پس‌زمینه اجرا می‌کند و بعد Nginx را روشن می‌کند
+1. Sets port **`3000`** for the Railway entrypoint (the panel and all routes are available on this port)
+2. Sets the panel path to `/managepanel/`
+3. Generates `nginx.conf` from `nginx.conf.template`
+4. Runs 3X-UI in the background, then starts Nginx
 
 </details>
 
 ---
 
-## 🛡 امنیت و نکات مهم
+## 🛡 Security and Important Notes
 
-- 🔑 **رمز پیش‌فرض `admin/admin` را فوراً عوض کنید.** مسیر پنل را هم می‌توانید از `/managepanel/` به چیز دیگری تغییر دهید.
-- 💾 **داده‌ها را ماندگار کنید.** اگر Railway Volume وصل نکنید، ممکن است تنظیمات و کلاینت‌ها بعد از هر Deploy از بین بروند. یک Volume به مسیر دیتابیس پنل (معمولاً `/etc/x-ui`) وصل کنید و از پنل بکاپ بگیرید.
-- 💸 **مصرف و هزینه‌ی Railway را زیر نظر داشته باشید.** ترافیک پروکسی روی حساب شما حساب می‌شود.
-- 📜 **شرایط استفاده‌ی Railway** را خودتان بررسی کنید. مسئولیت استفاده از سرویس با شماست.
-- 🔄 **به‌روزرسانی:** برای نسخه‌ی جدید 3X-UI، ایمیج را دوباره Build کنید.
-
----
-
-## ⚠️ محدودیت‌ها
-
-- Railway فقط پورت 80/443 را برای سرویس وب عمومی می‌کند؛ هر چیز دیگر باید از **TCP Proxy** رد شود.
-- هر TCP Proxy دامنه و پورت تصادفی خودش را دارد؛ اگر آن را حذف و دوباره بسازید باید Host را در پنل به‌روز کنید.
-- قابلیت Real IP فقط وقتی کار می‌کند که از دامنه‌ی شخصی پشت CDN استفاده کنید، نه دامنه‌ی `up.railway.app`.
+- 🔑 **Change the default `admin/admin` password immediately.** You can also change the panel path from `/managepanel/` to something else.
+- 💾 **Persist your data.** If you don't attach a Railway Volume, settings and clients may be lost after each deploy. Attach a Volume to the panel database path (usually `/etc/x-ui`) and take backups from the panel.
+- 💸 **Monitor your Railway usage and costs.** Proxy traffic is billed to your account.
+- 📜 **Review Railway's Terms of Service** yourself. You are responsible for your use of the service.
+- 🔄 **Updating:** To get a new 3X-UI version, rebuild the image.
 
 ---
 
-## 🔗 **لینک‌های مفید**
+## ⚠️ Limitations
 
-| منبع | آدرس |
+- Railway only exposes ports 80/443 for web services; everything else must go through **TCP Proxy**.
+- Each TCP Proxy has its own random domain and port; if you delete and recreate it, you must update the Host in the panel.
+- The Real IP feature only works when using a personal domain behind a CDN, not the `up.railway.app` domain.
+
+---
+
+## 🔗 **Useful Links**
+
+| Resource | Address |
 |---|---|
-| مخزن این پروژه | [AyhanMansur/3X-Ui-on-railway](https://github.com/AyhanMansur/3X-Ui-on-railway) |
-| پنل اصلی 3X-UI | [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) |
-| پلتفرم Railway | [railway.app](https://railway.app/) |
-| کانال تلگرام | [@ayhandeveloper](https://t.me/ayhandeveloper) |
+| This project's repository | [AyhanMansur/3X-Ui-on-railway](https://github.com/AyhanMansur/3X-Ui-on-railway) |
+| Main 3X-UI panel | [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) |
+| Railway platform | [railway.app](https://railway.app/) |
+| Telegram channel | [@ayhandeveloper](https://t.me/ayhandeveloper) |
 
 ---
 
@@ -238,21 +239,21 @@ trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&mode=multi&ser
 
 ---
 
-## 🤝 **مشارکت!**
+## 🤝 **Contributing!**
 
-* یک **Issue** باز کنید
-* یک **Pull Request** بفرستید
-* یا یک **Star** ⭐ بدهید تا دیگران هم پیدا کنند!
+* Open an **Issue**
+* Send a **Pull Request**
+* Or give a **Star** ⭐ so others can find it too!
 
 ---
 
-## 📜 **مجوز**
+## 📜 **License**
 
-این پروژه تحت مجوز **MIT** منتشر شده است: آزاد برای استفاده، تغییر و توزیع.
+This project is released under the **MIT** license: free to use, modify, and distribute.
 
 ---
 
 <p align="center">
-  <b>ساخته‌شده با ❤️ توسط Ayhan Mansur</b><br/>
-  <sub>بدون VPS؛ فقط یک کانتینر و کمی خلاقیت ✨</sub>
+  <b>Made with ❤️ by Ayhan Mansur</b><br/>
+  <sub>No VPS; just a container and a bit of creativity ✨</sub>
 </p>
