@@ -1,6 +1,5 @@
 #!/bin/bash
 set -e
-
 echo "Starting X-UI + Nginx with ArvanCloud Real-IP support..."
 
 # پورت ثابت داخلی Nginx برای ارتباط با Railway
