@@ -1,344 +1,697 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3X-UI on Railway — Guide</title>
-<meta name="description" content="Deploy 3X-UI on Railway with Docker, Nginx reverse proxy, WebSocket routing, and TCP proxy configuration." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
-</head>
-<body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header>
-  <button class="btn-icon menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-  </button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3X-UI on Railway — Guide</title>
+    <meta
+      name="description"
+      content="Deploy 3X-UI on Railway with Docker, Nginx reverse proxy, WebSocket routing, and TCP proxy configuration."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header>
+      <button
+        class="btn-icon menu-toggle"
+        id="menuToggle"
+        aria-label="Toggle navigation"
+        aria-controls="sidebar"
+        aria-expanded="false"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+      </button>
 
-  <span class="logo">3X-UI <span>on</span> Railway</span>
+      <span class="logo">3X-UI <span>on</span> Railway</span>
 
-  <div class="header-spacer"></div>
+      <div class="header-spacer"></div>
 
-  <div class="header-actions">
-    <button class="btn-icon" id="themeToggle" aria-label="Toggle theme">
-      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-      </svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-      </svg>
-    </button>
+      <div class="header-actions">
+        <button class="btn-icon" id="themeToggle" aria-label="Toggle theme">
+          <svg
+            class="icon-sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            />
+          </svg>
+          <svg
+            class="icon-moon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
 
-    <a class="btn-icon" href="https://github.com/AyhanMansur/3X-Ui-on-railway" target="_blank" rel="noopener" aria-label="View source on GitHub">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
-      </svg>
-    </a>
-  </div>
-</header>
-<div class="layout">
-
-  <div class="backdrop" id="backdrop"></div>
-
-  <aside id="sidebar" aria-label="Documentation">
-    <div class="nav-label">Documentation</div>
-    <nav>
-      <ul>
-        <li><a href="#about" class="active">About the Project</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#quick-start">Quick Start</a></li>
-        <li><a href="#architecture">Architecture &amp; Route Map</a></li>
-        <li><a href="#inbound-setup">Inbound Setup Guide</a></li>
-        <li><a href="#ws-inbounds">WS / HTTPUpgrade (in1–in50)</a></li>
-        <li><a href="#tcp-proxy">TCP Proxy (Port 8080)</a></li>
-        <li><a href="#modes-8080">Usable Modes on 8080</a></li>
-        <li><a href="#sample-links">Sample Links</a></li>
-        <li><a href="#project-structure">Project Structure</a></li>
-        <li><a href="#security">Security &amp; Notes</a></li>
-        <li><a href="#limitations">Limitations</a></li>
-        <li><a href="#links">Useful Links</a></li>
-      </ul>
-    </nav>
-  </aside>
-  <main id="main-content" tabindex="-1">
-    <div class="hero">
-      <h1>3X-UI on Railway</h1>
-      <p class="tagline">
-        Deploy a full proxy panel on Railway — no VPS required.<br />
-        Docker + Nginx + TCP Proxy · One public port.
-      </p>
-      <div class="hero-badges">
-        <span class="badge accent">3X-UI v3.12.0</span>
-        <span class="badge">Docker</span>
-        <span class="badge">Nginx Reverse Proxy</span>
-        <span class="badge">Railway TCP Proxy</span>
-        <span class="badge">50 Inbound Routes</span>
+        <a
+          class="btn-icon"
+          href="https://github.com/AyhanMansur/3X-Ui-on-railway"
+          target="_blank"
+          rel="noopener"
+          aria-label="View source on GitHub"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"
+            />
+          </svg>
+        </a>
       </div>
-    </div>
-    <section id="about">
-      <h2>About the Project</h2>
-      <p>
-        <strong>3X-Ui-on-railway</strong> runs the <strong>3X-UI</strong> panel with <strong>Docker</strong> on
-        <strong>Railway</strong> — no VPS and no dedicated server required. <strong>Nginx</strong> sits in front of
-        the panel and manages all web traffic (panel, subscription link, and WS/HTTPUpgrade inbounds) from a single
-        public address on port 443.
-      </p>
-      <p>
-        For protocols that require direct TCP (Reality, xHTTP, gRPC), <strong>Railway TCP Proxy</strong> on port
-        <code>8080</code> is used.
-      </p>
+    </header>
+    <div class="layout">
+      <div class="backdrop" id="backdrop"></div>
 
-      <div class="callout info">
-        <span class="callout-icon" aria-hidden="true">💡</span>
-        <div>
-          <p><strong>Why this structure?</strong></p>
-          <p>
-            Railway web services only expose ports 80/443 publicly. With Nginx, <strong>50 inbounds</strong> sit behind
-            one address, and for direct traffic, a separate TCP Proxy connects to the core.
+      <aside id="sidebar" aria-label="Documentation">
+        <div class="nav-label">Documentation</div>
+        <nav>
+          <ul>
+            <li><a href="#about" class="active">About the Project</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#quick-start">Quick Start</a></li>
+            <li><a href="#architecture">Architecture &amp; Route Map</a></li>
+            <li><a href="#inbound-setup">Inbound Setup Guide</a></li>
+            <li><a href="#ws-inbounds">WS / HTTPUpgrade (in1–in50)</a></li>
+            <li><a href="#tcp-proxy">TCP Proxy (Port 8080)</a></li>
+            <li><a href="#modes-8080">Usable Modes on 8080</a></li>
+            <li><a href="#sample-links">Sample Links</a></li>
+            <li><a href="#project-structure">Project Structure</a></li>
+            <li><a href="#security">Security &amp; Notes</a></li>
+            <li><a href="#limitations">Limitations</a></li>
+            <li><a href="#links">Useful Links</a></li>
+          </ul>
+        </nav>
+      </aside>
+      <main id="main-content" tabindex="-1">
+        <div class="hero">
+          <h1>3X-UI on Railway</h1>
+          <p class="tagline">
+            Deploy a full proxy panel on Railway — no VPS required.<br />
+            Docker + Nginx + TCP Proxy · One public port.
           </p>
-        </div>
-      </div>
-
-      <div class="callout success">
-        <span class="callout-icon" aria-hidden="true">📣</span>
-        <div>
-          <p>
-            Join the Telegram channel for news and tutorials:
-            <a href="https://t.me/ayhandeveloper" target="_blank" rel="noopener"><strong>@ayhandeveloper</strong></a>
-          </p>
-        </div>
-      </div>
-    </section>
-    <section id="features">
-      <h2>Features</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th scope="col">Feature</th><th scope="col">Description</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>3X-UI v3.12.0</strong></td><td>Official and up-to-date 3X-UI version</td></tr>
-            <tr><td><strong>Nginx Reverse Proxy</strong></td><td>Manages routes and web protocols behind a single port</td></tr>
-            <tr><td><strong>Railway TCP Proxy</strong></td><td>Direct path on port <code>8080</code> for Reality / xHTTP / gRPC</td></tr>
-            <tr><td><strong>50 inbound routes</strong></td><td>From <code>/in1</code> (internal port 8001) to <code>/in50</code> (internal port 8050)</td></tr>
-            <tr><td><strong>WS and HTTPUpgrade</strong></td><td>Full support on internal ports 8001 to 8050</td></tr>
-            <tr><td><strong>TCP Reality and xHTTP</strong></td><td>Direct support on port 8080</td></tr>
-            <tr><td><strong>Panel and Subscription</strong></td><td><code>/managepanel/</code> path for the panel and <code>/sub/</code> for the subscription link</td></tr>
-            <tr><td><strong>Real IP behind CDN</strong></td><td>Detects the user's real IP; works only with a personal domain behind a CDN</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-    <section id="quick-start">
-      <h2>Quick Start</h2>
-      <ol class="steps">
-        <li><strong>Fork</strong> the <a href="https://github.com/AyhanMansur/3X-Ui-on-railway" target="_blank" rel="noopener">repository</a>.</li>
-        <li>Create a new project on <a href="https://railway.app/" target="_blank" rel="noopener">Railway</a> and click <strong>Deploy from GitHub repo</strong>.</li>
-        <li>Select your forked repository and wait for the build to finish.</li>
-        <li>From <strong>Settings › Networking</strong>, generate a domain (<strong>Generate Domain</strong>) and set its port to <strong><code>3000</code></strong>.</li>
-        <li>
-          Open the panel:
-          <div class="code-block">
-            <button class="copy-btn" data-copy="https://your-app.up.railway.app/managepanel/">Copy</button>
-            <pre><code>https://your-app.up.railway.app/managepanel/</code></pre>
+          <div class="hero-badges">
+            <span class="badge accent">3X-UI v3.12.0</span>
+            <span class="badge">Docker</span>
+            <span class="badge">Nginx Reverse Proxy</span>
+            <span class="badge">Railway TCP Proxy</span>
+            <span class="badge">50 Inbound Routes</span>
           </div>
-        </li>
-        <li>
-          Log in with the default credentials and <strong>change them right now</strong>:
-          <div class="table-wrap" style="margin-top:12px;">
+        </div>
+        <section id="about">
+          <h2>About the Project</h2>
+          <p>
+            <strong>3X-Ui-on-railway</strong> runs the
+            <strong>3X-UI</strong> panel with <strong>Docker</strong> on
+            <strong>Railway</strong> — no VPS and no dedicated server required.
+            <strong>Nginx</strong> sits in front of the panel and manages all
+            web traffic (panel, subscription link, and WS/HTTPUpgrade inbounds)
+            from a single public address on port 443.
+          </p>
+          <p>
+            For protocols that require direct TCP (Reality, xHTTP, gRPC),
+            <strong>Railway TCP Proxy</strong> on port <code>8080</code> is
+            used.
+          </p>
+
+          <div class="callout info">
+            <span class="callout-icon" aria-hidden="true">💡</span>
+            <div>
+              <p><strong>Why this structure?</strong></p>
+              <p>
+                Railway web services only expose ports 80/443 publicly. With
+                Nginx, <strong>50 inbounds</strong> sit behind one address, and
+                for direct traffic, a separate TCP Proxy connects to the core.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout success">
+            <span class="callout-icon" aria-hidden="true">📣</span>
+            <div>
+              <p>
+                Join the Telegram channel for news and tutorials:
+                <a
+                  href="https://t.me/ayhandeveloper"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>@ayhandeveloper</strong></a
+                >
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="features">
+          <h2>Features</h2>
+          <div class="table-wrap">
             <table>
-              <thead><tr><th scope="col">Field</th><th scope="col">Default Value</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr><td>Username</td><td><code>admin</code></td></tr>
-                <tr><td>Password</td><td><code>admin</code></td></tr>
+                <tr>
+                  <td><strong>3X-UI v3.12.0</strong></td>
+                  <td>Official and up-to-date 3X-UI version</td>
+                </tr>
+                <tr>
+                  <td><strong>Nginx Reverse Proxy</strong></td>
+                  <td>Manages routes and web protocols behind a single port</td>
+                </tr>
+                <tr>
+                  <td><strong>Railway TCP Proxy</strong></td>
+                  <td>
+                    Direct path on port <code>8080</code> for Reality / xHTTP /
+                    gRPC
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>50 inbound routes</strong></td>
+                  <td>
+                    From <code>/in1</code> (internal port 8001) to
+                    <code>/in50</code> (internal port 8050)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>WS and HTTPUpgrade</strong></td>
+                  <td>Full support on internal ports 8001 to 8050</td>
+                </tr>
+                <tr>
+                  <td><strong>TCP Reality and xHTTP</strong></td>
+                  <td>Direct support on port 8080</td>
+                </tr>
+                <tr>
+                  <td><strong>Panel and Subscription</strong></td>
+                  <td>
+                    <code>/managepanel/</code> path for the panel and
+                    <code>/sub/</code> for the subscription link
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Real IP behind CDN</strong></td>
+                  <td>
+                    Detects the user's real IP; works only with a personal
+                    domain behind a CDN
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
-        </li>
-      </ol>
+        </section>
+        <section id="quick-start">
+          <h2>Quick Start</h2>
+          <ol class="steps">
+            <li>
+              <strong>Fork</strong> the
+              <a
+                href="https://github.com/AyhanMansur/3X-Ui-on-railway"
+                target="_blank"
+                rel="noopener"
+                >repository</a
+              >.
+            </li>
+            <li>
+              Create a new project on
+              <a href="https://railway.app/" target="_blank" rel="noopener"
+                >Railway</a
+              >
+              and click <strong>Deploy from GitHub repo</strong>.
+            </li>
+            <li>
+              Select your forked repository and wait for the build to finish.
+            </li>
+            <li>
+              From <strong>Settings › Networking</strong>, generate a domain
+              (<strong>Generate Domain</strong>) and set its port to
+              <strong><code>3000</code></strong
+              >.
+            </li>
+            <li>
+              Open the panel:
+              <div class="code-block">
+                <button
+                  class="copy-btn"
+                  data-copy="https://your-app.up.railway.app/managepanel/"
+                >
+                  Copy
+                </button>
+                <pre><code>https://your-app.up.railway.app/managepanel/</code></pre>
+              </div>
+            </li>
+            <li>
+              Log in with the default credentials and
+              <strong>change them right now</strong>:
+              <div class="table-wrap" style="margin-top: 12px">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Field</th>
+                      <th scope="col">Default Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Username</td>
+                      <td><code>admin</code></td>
+                    </tr>
+                    <tr>
+                      <td>Password</td>
+                      <td><code>admin</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+          </ol>
 
-      <div class="callout danger">
-        <span class="callout-icon" aria-hidden="true">🚨</span>
-        <div>
-          <p><strong>The panel is public with the default password.</strong></p>
-          <p>
-            Anyone who knows the address can log in. Before creating any config, change the username and password in
-            <strong>Panel Settings</strong>.
-          </p>
-        </div>
-      </div>
-    </section>
-    <section id="architecture">
-      <h2>Architecture &amp; Route Map</h2>
-
-      <figure class="route-figure">
-        <svg class="route-svg" viewBox="0 0 800 380" role="img" aria-labelledby="routeTitle routeDesc">
-          <title id="routeTitle">Route diagram: how Nginx and the TCP Proxy split traffic</title>
-          <desc id="routeDesc">Nginx on port 443 routes /managepanel/ to internal port 3000, /sub/ to port 2096, and /in1 through /in50 to internal ports 8001 through 8050. A separate Railway TCP Proxy on port 8080 connects directly to internal port 8080 for Reality, xHTTP, and gRPC.</desc>
-
-          <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M0 0 L10 5 L0 10 z" />
-            </marker>
-          </defs>
-
-          <text x="20" y="30" class="lane-label">WEB LAYER · VIA NGINX</text>
-
-          <rect x="40" y="100" width="150" height="52" rx="10" class="node node-primary" />
-          <text x="115" y="119" text-anchor="middle" class="node-title">Nginx</text>
-          <text x="115" y="139" text-anchor="middle" class="node-sub">:443</text>
-
-          <circle cx="210" cy="126" r="4" class="junction" />
-
-          <path d="M210 126 H250 V50 H434" class="wire" marker-end="url(#arrow)" />
-          <path d="M210 126 H434" class="wire" marker-end="url(#arrow)" />
-          <path d="M210 126 H250 V202 H434" class="wire" marker-end="url(#arrow)" />
-
-          <rect x="440" y="24" width="260" height="52" rx="10" class="node" />
-          <text x="570" y="43" text-anchor="middle" class="node-path">/managepanel/</text>
-          <text x="570" y="63" text-anchor="middle" class="node-port">→ :3000</text>
-
-          <rect x="440" y="100" width="260" height="52" rx="10" class="node" />
-          <text x="570" y="119" text-anchor="middle" class="node-path">/sub/</text>
-          <text x="570" y="139" text-anchor="middle" class="node-port">→ :2096</text>
-
-          <rect x="440" y="176" width="260" height="52" rx="10" class="node" />
-          <text x="570" y="195" text-anchor="middle" class="node-path">/in1 – /in50</text>
-          <text x="570" y="215" text-anchor="middle" class="node-port">→ :8001–8050</text>
-
-          <text x="20" y="298" class="lane-label">DIRECT LAYER · VIA RAILWAY TCP PROXY</text>
-
-          <rect x="40" y="316" width="150" height="48" rx="10" class="node node-primary" />
-          <text x="115" y="335" text-anchor="middle" class="node-title">TCP Proxy</text>
-          <text x="115" y="355" text-anchor="middle" class="node-sub">:8080</text>
-
-          <path d="M190 340 H434" class="wire" marker-end="url(#arrow)" />
-
-          <rect x="440" y="316" width="260" height="48" rx="10" class="node" />
-          <text x="570" y="337" text-anchor="middle" class="node-port">:8080</text>
-          <text x="570" y="355" text-anchor="middle" class="node-path small">Reality · xHTTP · gRPC</text>
-        </svg>
-        <figcaption>
-          The two-layer architecture. Nginx on port 443 serves the panel, the subscription link, and the 50 WS/HTTPUpgrade inbounds. The Railway TCP Proxy on port 8080 carries Reality, xHTTP, and gRPC directly to the core. The full route table follows below.
-        </figcaption>
-      </figure>
-
-      <h3>Route Map</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th scope="col">Route / Port</th><th scope="col">Internal Destination</th><th scope="col">Purpose</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>/managepanel/</code></td><td><code>127.0.0.1:3000</code></td><td>3X-UI management dashboard</td></tr>
-            <tr><td><code>/sub/</code></td><td><code>127.0.0.1:2096</code></td><td>Retrieve client subscription link</td></tr>
-            <tr><td><code>/in1</code> to <code>/in50</code></td><td><code>127.0.0.1:8001</code> to <code>8050</code></td><td>WS / HTTPUpgrade inbounds via Nginx</td></tr>
-            <tr><td><strong>Port 8080</strong></td><td><code>127.0.0.1:8080</code></td><td>Direct inbound via Railway TCP Proxy</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- INBOUND SETUP -->
-    <section id="inbound-setup">
-      <h2>Inbound Setup Guide</h2>
-
-      <section id="ws-inbounds">
-        <h3><span class="h3-num">1.</span> Routes <code>/in1</code> to <code>/in50</code> (WS / HTTPUpgrade)</h3>
-        <p>For the 50 inbounds behind Nginx (internal ports <code>8001</code> to <code>8050</code>):</p>
-        <ul style="padding-left:22px; margin-bottom:16px; color:var(--text-muted);">
-          <li><strong style="color:var(--text);">Transport:</strong> <code>WebSocket</code> or <code>HTTPUpgrade</code></li>
-          <li><strong style="color:var(--text);">Security in panel:</strong> must be <code>none</code> (TLS is handled by the Railway/CDN layer)</li>
-          <li><strong style="color:var(--text);">Path:</strong> <code>/in1</code> for port 8001, <code>/in2</code> for 8002, and so on</li>
-          <li>
-            <strong style="color:var(--text);">Host settings</strong> (the <strong>Add Host</strong> button in the panel):
-            <ul style="padding-left:20px; margin-top:6px;">
-              <li><strong>Address / Host:</strong> Railway domain, e.g. <code>your-app.up.railway.app</code></li>
-              <li><strong>Port:</strong> <code>443</code></li>
-              <li><strong>Security / TLS:</strong> on</li>
-              <li><strong>SNI:</strong> the same Railway domain</li>
-            </ul>
-          </li>
-        </ul>
-      </section>
-
-      <section id="tcp-proxy">
-        <h3><span class="h3-num">2.</span> Port <code>8080</code> (Direct connection via TCP Proxy)</h3>
-        <p>Port <code>8080</code> is reserved for transport-layer protocols.</p>
-
-        <div class="callout info">
-          <span class="callout-icon" aria-hidden="true">ℹ️</span>
-          <div><p><strong>Step 1: Enable TCP Proxy in Railway</strong></p></div>
-        </div>
-        <ol class="steps">
-          <li>In your Railway project, go to <strong>Settings › Networking</strong>.</li>
-          <li>Click <strong>Add TCP Proxy</strong>.</li>
-          <li>Set the internal port to <strong><code>8080</code></strong>.</li>
-          <li>Copy the TCP Proxy domain (e.g. <code>domain.proxy.rlwy.net</code>) and the assigned port (e.g. <code>12345</code>).</li>
-        </ol>
-
-        <div class="callout info">
-          <span class="callout-icon" aria-hidden="true">ℹ️</span>
-          <div><p><strong>Step 2: Configure Host in the Panel</strong></p></div>
-        </div>
-        <ol class="steps">
-          <li>In the panel, edit the inbound on port <code>8080</code> and click <strong>Add Host</strong>.</li>
-          <li><strong>Address / Host:</strong> the TCP Proxy domain</li>
-          <li><strong>Port:</strong> the port provided by TCP Proxy</li>
-        </ol>
-      </section>
-    </section>
-
-    <!-- MODES 8080 -->
-    <section id="modes-8080">
-      <h2>Usable Modes on Port 8080</h2>
-
-      <div class="mode-card">
-        <h4><span class="mode-dot" style="--dot: var(--danger)" aria-hidden="true"></span>TCP Reality</h4>
-        <div class="specs">
-          <span class="spec">Transport: <b>TCP</b></span>
-          <span class="spec">Security: <b>Reality</b></span>
-          <span class="spec">SNI: <b>yahoo.com / cloudflare.com</b></span>
-        </div>
-      </div>
-
-      <div class="mode-card">
-        <h4><span class="mode-dot" style="--dot: var(--success)" aria-hidden="true"></span>xHTTP Reality</h4>
-        <div class="specs">
-          <span class="spec">Transport: <b>xHTTP</b></span>
-          <span class="spec">Path: <b>/</b></span>
-          <span class="spec">Security: <b>Reality</b></span>
-        </div>
-      </div>
-
-      <div class="mode-card">
-        <h4><span class="mode-dot" style="--dot: var(--docker)" aria-hidden="true"></span>Trojan gRPC Reality</h4>
-        <div class="specs">
-          <span class="spec">Protocol: <b>Trojan</b></span>
-          <span class="spec">Transport: <b>gRPC</b></span>
-          <span class="spec">gRPC Mode: <b>Multi</b></span>
-          <span class="spec">Service Name: <b>/</b></span>
-          <span class="spec">Security: <b>Reality</b></span>
-        </div>
-      </div>
-    </section>
-    <section id="sample-links">
-      <h2>Sample Links and Client Settings</h2>
-
-      <details open>
-        <summary>VLESS over WebSocket (behind Nginx)</summary>
-        <div class="details-body">
-          <div class="code-block">
-            <button class="copy-btn" data-copy="vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&amp;security=tls&amp;host=[PUBLIC_DOMAIN]&amp;path=%2Fin1&amp;sni=[PUBLIC_DOMAIN]#WS_Inbound_Sample">Copy</button>
-            <pre><code>vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&amp;security=tls&amp;host=[PUBLIC_DOMAIN]&amp;path=%2Fin1&amp;sni=[PUBLIC_DOMAIN]#WS_Inbound_Sample</code></pre>
+          <div class="callout danger">
+            <span class="callout-icon" aria-hidden="true">🚨</span>
+            <div>
+              <p>
+                <strong>The panel is public with the default password.</strong>
+              </p>
+              <p>
+                Anyone who knows the address can log in. Before creating any
+                config, change the username and password in
+                <strong>Panel Settings</strong>.
+              </p>
+            </div>
           </div>
-          <p>Equivalent <code>streamSettings</code> in the client core:</p>
-          <div class="code-block">
-            <button class="copy-btn" data-copy='"streamSettings": { "network": "ws", "security": "tls", "tlsSettings": { "serverName": "[PUBLIC_DOMAIN]" }, "wsSettings": { "path": "/in1", "headers": { "Host": "[PUBLIC_DOMAIN]" } } }'>Copy</button>
-            <pre><code>"streamSettings": {
+        </section>
+        <section id="architecture">
+          <h2>Architecture &amp; Route Map</h2>
+
+          <figure class="route-figure">
+            <svg
+              class="route-svg"
+              viewBox="0 0 800 380"
+              role="img"
+              aria-labelledby="routeTitle routeDesc"
+            >
+              <title id="routeTitle">
+                Route diagram: how Nginx and the TCP Proxy split traffic
+              </title>
+              <desc id="routeDesc">
+                Nginx on port 443 routes /managepanel/ to internal port 3000,
+                /sub/ to port 2096, and /in1 through /in50 to internal ports
+                8001 through 8050. A separate Railway TCP Proxy on port 8080
+                connects directly to internal port 8080 for Reality, xHTTP, and
+                gRPC.
+              </desc>
+
+              <defs>
+                <marker
+                  id="arrow"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path d="M0 0 L10 5 L0 10 z" />
+                </marker>
+              </defs>
+
+              <text x="20" y="30" class="lane-label">
+                WEB LAYER · VIA NGINX
+              </text>
+
+              <rect
+                x="40"
+                y="100"
+                width="150"
+                height="52"
+                rx="10"
+                class="node node-primary"
+              />
+              <text x="115" y="119" text-anchor="middle" class="node-title">
+                Nginx
+              </text>
+              <text x="115" y="139" text-anchor="middle" class="node-sub">
+                :443
+              </text>
+
+              <circle cx="210" cy="126" r="4" class="junction" />
+
+              <path
+                d="M210 126 H250 V50 H434"
+                class="wire"
+                marker-end="url(#arrow)"
+              />
+              <path d="M210 126 H434" class="wire" marker-end="url(#arrow)" />
+              <path
+                d="M210 126 H250 V202 H434"
+                class="wire"
+                marker-end="url(#arrow)"
+              />
+
+              <rect
+                x="440"
+                y="24"
+                width="260"
+                height="52"
+                rx="10"
+                class="node"
+              />
+              <text x="570" y="43" text-anchor="middle" class="node-path">
+                /managepanel/
+              </text>
+              <text x="570" y="63" text-anchor="middle" class="node-port">
+                → :3000
+              </text>
+
+              <rect
+                x="440"
+                y="100"
+                width="260"
+                height="52"
+                rx="10"
+                class="node"
+              />
+              <text x="570" y="119" text-anchor="middle" class="node-path">
+                /sub/
+              </text>
+              <text x="570" y="139" text-anchor="middle" class="node-port">
+                → :2096
+              </text>
+
+              <rect
+                x="440"
+                y="176"
+                width="260"
+                height="52"
+                rx="10"
+                class="node"
+              />
+              <text x="570" y="195" text-anchor="middle" class="node-path">
+                /in1 – /in50
+              </text>
+              <text x="570" y="215" text-anchor="middle" class="node-port">
+                → :8001–8050
+              </text>
+
+              <text x="20" y="298" class="lane-label">
+                DIRECT LAYER · VIA RAILWAY TCP PROXY
+              </text>
+
+              <rect
+                x="40"
+                y="316"
+                width="150"
+                height="48"
+                rx="10"
+                class="node node-primary"
+              />
+              <text x="115" y="335" text-anchor="middle" class="node-title">
+                TCP Proxy
+              </text>
+              <text x="115" y="355" text-anchor="middle" class="node-sub">
+                :8080
+              </text>
+
+              <path d="M190 340 H434" class="wire" marker-end="url(#arrow)" />
+
+              <rect
+                x="440"
+                y="316"
+                width="260"
+                height="48"
+                rx="10"
+                class="node"
+              />
+              <text x="570" y="337" text-anchor="middle" class="node-port">
+                :8080
+              </text>
+              <text
+                x="570"
+                y="355"
+                text-anchor="middle"
+                class="node-path small"
+              >
+                Reality · xHTTP · gRPC
+              </text>
+            </svg>
+            <figcaption>
+              The two-layer architecture. Nginx on port 443 serves the panel,
+              the subscription link, and the 50 WS/HTTPUpgrade inbounds. The
+              Railway TCP Proxy on port 8080 carries Reality, xHTTP, and gRPC
+              directly to the core. The full route table follows below.
+            </figcaption>
+          </figure>
+
+          <h3>Route Map</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Route / Port</th>
+                  <th scope="col">Internal Destination</th>
+                  <th scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>/managepanel/</code></td>
+                  <td><code>127.0.0.1:3000</code></td>
+                  <td>3X-UI management dashboard</td>
+                </tr>
+                <tr>
+                  <td><code>/sub/</code></td>
+                  <td><code>127.0.0.1:2096</code></td>
+                  <td>Retrieve client subscription link</td>
+                </tr>
+                <tr>
+                  <td><code>/in1</code> to <code>/in50</code></td>
+                  <td><code>127.0.0.1:8001</code> to <code>8050</code></td>
+                  <td>WS / HTTPUpgrade inbounds via Nginx</td>
+                </tr>
+                <tr>
+                  <td><strong>Port 8080</strong></td>
+                  <td><code>127.0.0.1:8080</code></td>
+                  <td>Direct inbound via Railway TCP Proxy</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- INBOUND SETUP -->
+        <section id="inbound-setup">
+          <h2>Inbound Setup Guide</h2>
+
+          <section id="ws-inbounds">
+            <h3>
+              <span class="h3-num">1.</span> Routes <code>/in1</code> to
+              <code>/in50</code> (WS / HTTPUpgrade)
+            </h3>
+            <p>
+              For the 50 inbounds behind Nginx (internal ports
+              <code>8001</code> to <code>8050</code>):
+            </p>
+            <ul
+              style="
+                padding-left: 22px;
+                margin-bottom: 16px;
+                color: var(--text-muted);
+              "
+            >
+              <li>
+                <strong style="color: var(--text)">Transport:</strong>
+                <code>WebSocket</code> or <code>HTTPUpgrade</code>
+              </li>
+              <li>
+                <strong style="color: var(--text)">Security in panel:</strong>
+                must be <code>none</code> (TLS is handled by the Railway/CDN
+                layer)
+              </li>
+              <li>
+                <strong style="color: var(--text)">Path:</strong>
+                <code>/in1</code> for port 8001, <code>/in2</code> for 8002, and
+                so on
+              </li>
+              <li>
+                <strong style="color: var(--text)">Host settings</strong> (the
+                <strong>Add Host</strong> button in the panel):
+                <ul style="padding-left: 20px; margin-top: 6px">
+                  <li>
+                    <strong>Address / Host:</strong> Railway domain, e.g.
+                    <code>your-app.up.railway.app</code>
+                  </li>
+                  <li><strong>Port:</strong> <code>443</code></li>
+                  <li><strong>Security / TLS:</strong> on</li>
+                  <li><strong>SNI:</strong> the same Railway domain</li>
+                </ul>
+              </li>
+            </ul>
+          </section>
+
+          <section id="tcp-proxy">
+            <h3>
+              <span class="h3-num">2.</span> Port <code>8080</code> (Direct
+              connection via TCP Proxy)
+            </h3>
+            <p>
+              Port <code>8080</code> is reserved for transport-layer protocols.
+            </p>
+
+            <div class="callout info">
+              <span class="callout-icon" aria-hidden="true">ℹ️</span>
+              <div>
+                <p><strong>Step 1: Enable TCP Proxy in Railway</strong></p>
+              </div>
+            </div>
+            <ol class="steps">
+              <li>
+                In your Railway project, go to
+                <strong>Settings › Networking</strong>.
+              </li>
+              <li>Click <strong>Add TCP Proxy</strong>.</li>
+              <li>
+                Set the internal port to <strong><code>8080</code></strong
+                >.
+              </li>
+              <li>
+                Copy the TCP Proxy domain (e.g.
+                <code>domain.proxy.rlwy.net</code>) and the assigned port (e.g.
+                <code>12345</code>).
+              </li>
+            </ol>
+
+            <div class="callout info">
+              <span class="callout-icon" aria-hidden="true">ℹ️</span>
+              <div>
+                <p><strong>Step 2: Configure Host in the Panel</strong></p>
+              </div>
+            </div>
+            <ol class="steps">
+              <li>
+                In the panel, edit the inbound on port <code>8080</code> and
+                click <strong>Add Host</strong>.
+              </li>
+              <li><strong>Address / Host:</strong> the TCP Proxy domain</li>
+              <li><strong>Port:</strong> the port provided by TCP Proxy</li>
+            </ol>
+          </section>
+        </section>
+
+        <!-- MODES 8080 -->
+        <section id="modes-8080">
+          <h2>Usable Modes on Port 8080</h2>
+
+          <div class="mode-card">
+            <h4>
+              <span
+                class="mode-dot"
+                style="--dot: var(--danger)"
+                aria-hidden="true"
+              ></span
+              >TCP Reality
+            </h4>
+            <div class="specs">
+              <span class="spec">Transport: <b>TCP</b></span>
+              <span class="spec">Security: <b>Reality</b></span>
+              <span class="spec">SNI: <b>yahoo.com / cloudflare.com</b></span>
+            </div>
+          </div>
+
+          <div class="mode-card">
+            <h4>
+              <span
+                class="mode-dot"
+                style="--dot: var(--success)"
+                aria-hidden="true"
+              ></span
+              >xHTTP Reality
+            </h4>
+            <div class="specs">
+              <span class="spec">Transport: <b>xHTTP</b></span>
+              <span class="spec">Path: <b>/</b></span>
+              <span class="spec">Security: <b>Reality</b></span>
+            </div>
+          </div>
+
+          <div class="mode-card">
+            <h4>
+              <span
+                class="mode-dot"
+                style="--dot: var(--docker)"
+                aria-hidden="true"
+              ></span
+              >Trojan gRPC Reality
+            </h4>
+            <div class="specs">
+              <span class="spec">Protocol: <b>Trojan</b></span>
+              <span class="spec">Transport: <b>gRPC</b></span>
+              <span class="spec">gRPC Mode: <b>Multi</b></span>
+              <span class="spec">Service Name: <b>/</b></span>
+              <span class="spec">Security: <b>Reality</b></span>
+            </div>
+          </div>
+        </section>
+        <section id="sample-links">
+          <h2>Sample Links and Client Settings</h2>
+
+          <details open>
+            <summary>VLESS over WebSocket (behind Nginx)</summary>
+            <div class="details-body">
+              <div class="code-block">
+                <button
+                  class="copy-btn"
+                  data-copy="vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&amp;security=tls&amp;host=[PUBLIC_DOMAIN]&amp;path=%2Fin1&amp;sni=[PUBLIC_DOMAIN]#WS_Inbound_Sample"
+                >
+                  Copy
+                </button>
+                <pre><code>vless://[UUID]@[PUBLIC_DOMAIN]:443?type=ws&amp;security=tls&amp;host=[PUBLIC_DOMAIN]&amp;path=%2Fin1&amp;sni=[PUBLIC_DOMAIN]#WS_Inbound_Sample</code></pre>
+              </div>
+              <p>Equivalent <code>streamSettings</code> in the client core:</p>
+              <div class="code-block">
+                <button
+                  class="copy-btn"
+                  data-copy='"streamSettings": { "network": "ws", "security": "tls", "tlsSettings": { "serverName": "[PUBLIC_DOMAIN]" }, "wsSettings": { "path": "/in1", "headers": { "Host": "[PUBLIC_DOMAIN]" } } }'
+                >
+                  Copy
+                </button>
+                <pre><code>"streamSettings": {
   "network": "ws",
   "security": "tls",
   "tlsSettings": { "serverName": "[PUBLIC_DOMAIN]" },
@@ -347,112 +700,214 @@
     "headers": { "Host": "[PUBLIC_DOMAIN]" }
   }
 }</code></pre>
-          </div>
-        </div>
-      </details>
+              </div>
+            </div>
+          </details>
 
-      <details>
-        <summary>Trojan gRPC Reality (via TCP Proxy)</summary>
-        <div class="details-body">
+          <details>
+            <summary>Trojan gRPC Reality (via TCP Proxy)</summary>
+            <div class="details-body">
+              <div class="code-block">
+                <button
+                  class="copy-btn"
+                  data-copy="trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&amp;mode=multi&amp;serviceName=%2F&amp;security=reality&amp;pbk=[PUBLIC_KEY]&amp;fp=chrome&amp;sni=[SNI_DOMAIN]#Trojan_gRPC_Sample"
+                >
+                  Copy
+                </button>
+                <pre><code>trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&amp;mode=multi&amp;serviceName=%2F&amp;security=reality&amp;pbk=[PUBLIC_KEY]&amp;fp=chrome&amp;sni=[SNI_DOMAIN]#Trojan_gRPC_Sample</code></pre>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section id="project-structure">
+          <h2>Project Structure</h2>
           <div class="code-block">
-            <button class="copy-btn" data-copy="trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&amp;mode=multi&amp;serviceName=%2F&amp;security=reality&amp;pbk=[PUBLIC_KEY]&amp;fp=chrome&amp;sni=[SNI_DOMAIN]#Trojan_gRPC_Sample">Copy</button>
-            <pre><code>trojan://[PASSWORD]@[TCP_PROXY_DOMAIN]:[TCP_PROXY_PORT]?type=grpc&amp;mode=multi&amp;serviceName=%2F&amp;security=reality&amp;pbk=[PUBLIC_KEY]&amp;fp=chrome&amp;sni=[SNI_DOMAIN]#Trojan_gRPC_Sample</code></pre>
-          </div>
-        </div>
-      </details>
-    </section>
-    <section id="project-structure">
-      <h2>Project Structure</h2>
-      <div class="code-block">
-        <button class="copy-btn" data-copy="3X-Ui-on-railway/&#10;├── Dockerfile            # Docker image including Nginx and 3X-UI&#10;├── nginx.conf.template   # Nginx configuration template (routes and Real IP)&#10;├── start.sh              # Run script: configure panel, generate nginx.conf, and start&#10;└── README.md">Copy</button>
-        <pre><code>3X-Ui-on-railway/
+            <button
+              class="copy-btn"
+              data-copy="3X-Ui-on-railway/&#10;├── Dockerfile            # Docker image including Nginx and 3X-UI&#10;├── nginx.conf.template   # Nginx configuration template (routes and Real IP)&#10;├── start.sh              # Run script: configure panel, generate nginx.conf, and start&#10;└── README.md"
+            >
+              Copy
+            </button>
+            <pre><code>3X-Ui-on-railway/
 ├── Dockerfile            # Docker image including Nginx and 3X-UI
 ├── nginx.conf.template   # Nginx configuration template (routes and Real IP)
 ├── start.sh              # Run script: configure panel, generate nginx.conf, and start
 └── README.md</code></pre>
-      </div>
+          </div>
 
-      <details>
-        <summary>What <code>start.sh</code> does</summary>
-        <div class="details-body">
-          <ol style="padding-left:20px; color:var(--text-muted);">
-            <li>Sets port <strong><code>3000</code></strong> for the Railway entrypoint (the panel and all routes are available on this port)</li>
-            <li>Sets the panel path to <code>/managepanel/</code></li>
-            <li>Generates <code>nginx.conf</code> from <code>nginx.conf.template</code></li>
-            <li>Runs 3X-UI in the background, then starts Nginx</li>
-          </ol>
-        </div>
-      </details>
-    </section>
+          <details>
+            <summary>What <code>start.sh</code> does</summary>
+            <div class="details-body">
+              <ol style="padding-left: 20px; color: var(--text-muted)">
+                <li>
+                  Sets port <strong><code>3000</code></strong> for the Railway
+                  entrypoint (the panel and all routes are available on this
+                  port)
+                </li>
+                <li>Sets the panel path to <code>/managepanel/</code></li>
+                <li>
+                  Generates <code>nginx.conf</code> from
+                  <code>nginx.conf.template</code>
+                </li>
+                <li>Runs 3X-UI in the background, then starts Nginx</li>
+              </ol>
+            </div>
+          </details>
+        </section>
 
-    <!-- SECURITY -->
-    <section id="security">
-      <h2>Security and Important Notes</h2>
-      <div class="callout danger">
-        <span class="callout-icon" aria-hidden="true">🔑</span>
-        <div>
-          <p><strong>Change the default <code>admin/admin</code> password immediately.</strong> You can also change the panel path from <code>/managepanel/</code> to something else.</p>
-        </div>
-      </div>
-      <div class="callout warn">
-        <span class="callout-icon" aria-hidden="true">💾</span>
-        <div>
-          <p><strong>Persist your data.</strong> If you don't attach a Railway Volume, settings and clients may be lost after each deploy. Attach a Volume to the panel database path (usually <code>/etc/x-ui</code>) and take backups from the panel.</p>
-        </div>
-      </div>
-      <div class="callout info">
-        <span class="callout-icon" aria-hidden="true">💸</span>
-        <div>
-          <p><strong>Monitor your Railway usage and costs.</strong> Proxy traffic is billed to your account.</p>
-        </div>
-      </div>
-      <div class="callout info">
-        <span class="callout-icon" aria-hidden="true">📜</span>
-        <div>
-          <p><strong>Review Railway's Terms of Service</strong> yourself. You are responsible for your use of the service.</p>
-        </div>
-      </div>
-      <div class="callout info">
-        <span class="callout-icon" aria-hidden="true">🔄</span>
-        <div>
-          <p><strong>Updating:</strong> To get a new 3X-UI version, rebuild the image.</p>
-        </div>
-      </div>
-    </section>
-    <section id="limitations">
-      <h2>Limitations</h2>
-      <ul style="padding-left:22px; color:var(--text-muted);">
-        <li style="margin-bottom:8px;">Railway only exposes ports 80/443 for web services; everything else must go through <strong>TCP Proxy</strong>.</li>
-        <li style="margin-bottom:8px;">Each TCP Proxy has its own random domain and port; if you delete and recreate it, you must update the Host in the panel.</li>
-        <li style="margin-bottom:8px;">The Real IP feature only works when using a personal domain behind a CDN, not the <code>up.railway.app</code> domain.</li>
-      </ul>
-    </section>
+        <!-- SECURITY -->
+        <section id="security">
+          <h2>Security and Important Notes</h2>
+          <div class="callout danger">
+            <span class="callout-icon" aria-hidden="true">🔑</span>
+            <div>
+              <p>
+                <strong
+                  >Change the default <code>admin/admin</code> password
+                  immediately.</strong
+                >
+                You can also change the panel path from
+                <code>/managepanel/</code> to something else.
+              </p>
+            </div>
+          </div>
+          <div class="callout warn">
+            <span class="callout-icon" aria-hidden="true">💾</span>
+            <div>
+              <p>
+                <strong>Persist your data.</strong> If you don't attach a
+                Railway Volume, settings and clients may be lost after each
+                deploy. Attach a Volume to the panel database path (usually
+                <code>/etc/x-ui</code>) and take backups from the panel.
+              </p>
+            </div>
+          </div>
+          <div class="callout info">
+            <span class="callout-icon" aria-hidden="true">💸</span>
+            <div>
+              <p>
+                <strong>Monitor your Railway usage and costs.</strong> Proxy
+                traffic is billed to your account.
+              </p>
+            </div>
+          </div>
+          <div class="callout info">
+            <span class="callout-icon" aria-hidden="true">📜</span>
+            <div>
+              <p>
+                <strong>Review Railway's Terms of Service</strong> yourself. You
+                are responsible for your use of the service.
+              </p>
+            </div>
+          </div>
+          <div class="callout info">
+            <span class="callout-icon" aria-hidden="true">🔄</span>
+            <div>
+              <p>
+                <strong>Updating:</strong> To get a new 3X-UI version, rebuild
+                the image.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="limitations">
+          <h2>Limitations</h2>
+          <ul style="padding-left: 22px; color: var(--text-muted)">
+            <li style="margin-bottom: 8px">
+              Railway only exposes ports 80/443 for web services; everything
+              else must go through <strong>TCP Proxy</strong>.
+            </li>
+            <li style="margin-bottom: 8px">
+              Each TCP Proxy has its own random domain and port; if you delete
+              and recreate it, you must update the Host in the panel.
+            </li>
+            <li style="margin-bottom: 8px">
+              The Real IP feature only works when using a personal domain behind
+              a CDN, not the <code>up.railway.app</code> domain.
+            </li>
+          </ul>
+        </section>
 
-    <section id="links">
-      <h2>Useful Links</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Resource</th><th scope="col">Address</th></tr></thead>
-          <tbody>
-            <tr><td>This project's repository</td><td><a href="https://github.com/AyhanMansur/3X-Ui-on-railway" target="_blank" rel="noopener">AyhanMansur/3X-Ui-on-railway</a></td></tr>
-            <tr><td>Main 3X-UI panel</td><td><a href="https://github.com/MHSanaei/3x-ui" target="_blank" rel="noopener">MHSanaei/3x-ui</a></td></tr>
-            <tr><td>Railway platform</td><td><a href="https://railway.app/" target="_blank" rel="noopener">railway.app</a></td></tr>
-            <tr><td>Telegram channel</td><td><a href="https://t.me/ayhandeveloper" target="_blank" rel="noopener">@ayhandeveloper</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-</div>
-<footer>
-  <p>
-    Built with ❤️ by <a href="https://github.com/AyhanMansur" target="_blank" rel="noopener">Ayhan Mansur</a> ·
-    <a href="https://github.com/AyhanMansur/3X-Ui-on-railway/blob/English-Guide/LICENSE" target="_blank" rel="noopener">MIT License</a>
-  </p>
-  <p style="margin-top:6px; font-size:0.78rem;">No VPS; just a container and a bit of creativity ✨</p>
-</footer>
-<span class="sr-only" aria-live="polite" id="copy-status"></span>
-<script src="script.js"></script>
-</body>
+        <section id="links">
+          <h2>Useful Links</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Resource</th>
+                  <th scope="col">Address</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>This project's repository</td>
+                  <td>
+                    <a
+                      href="https://github.com/AyhanMansur/3X-Ui-on-railway"
+                      target="_blank"
+                      rel="noopener"
+                      >AyhanMansur/3X-Ui-on-railway</a
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>Main 3X-UI panel</td>
+                  <td>
+                    <a
+                      href="https://github.com/MHSanaei/3x-ui"
+                      target="_blank"
+                      rel="noopener"
+                      >MHSanaei/3x-ui</a
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>Railway platform</td>
+                  <td>
+                    <a
+                      href="https://railway.app/"
+                      target="_blank"
+                      rel="noopener"
+                      >railway.app</a
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>Telegram channel</td>
+                  <td>
+                    <a
+                      href="https://t.me/ayhandeveloper"
+                      target="_blank"
+                      rel="noopener"
+                      >@ayhandeveloper</a
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer>
+      <p>
+        Built with ❤️ by
+        <a href="https://github.com/AyhanMansur" target="_blank" rel="noopener"
+          >Ayhan Mansur</a
+        >
+        ·
+        <a
+          href="https://github.com/AyhanMansur/3X-Ui-on-railway/blob/English-Guide/LICENSE"
+          target="_blank"
+          rel="noopener"
+          >MIT License</a
+        >
+      </p>
+      <p style="margin-top: 6px; font-size: 0.78rem">
+        No VPS; just a container and a bit of creativity ✨
+      </p>
+    </footer>
+    <span class="sr-only" aria-live="polite" id="copy-status"></span>
+    <script src="script.js"></script>
+  </body>
 </html>
